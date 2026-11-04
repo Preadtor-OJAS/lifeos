@@ -10,3 +10,4 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 // 2. Also load root .env if present
 dotenv.config();
+
