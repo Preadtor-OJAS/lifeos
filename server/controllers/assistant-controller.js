@@ -1,6 +1,37 @@
 import { parseUserIntent } from '../services/gemini-service.js';
 import { executeAction, executeConfirmedAction } from '../services/action-executor.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import Reminder from '../models/Reminder.js';
+import { parseDateTime, formatDateTimeKolkata, extractReminderTitle } from '../utils/date-parser.js';
+
+// In-memory store for pending conversational actions (10 minute TTL)
+const pendingActionCache = new Map();
+const PENDING_TTL_MS = 10 * 60 * 1000;
+
+function getClientKey(req) {
+  return req.ip || req.headers['x-forwarded-for'] || 'default_user';
+}
+
+function getActivePendingAction(req, clientPendingAction) {
+  if (clientPendingAction && typeof clientPendingAction === 'object' && clientPendingAction.intent) {
+    return clientPendingAction;
+  }
+  const key = getClientKey(req);
+  const cached = pendingActionCache.get(key);
+  if (cached && Date.now() - cached.timestamp < PENDING_TTL_MS) {
+    return cached.action;
+  }
+  return null;
+}
+
+function savePendingAction(req, action) {
+  const key = getClientKey(req);
+  if (!action) {
+    pendingActionCache.delete(key);
+  } else {
+    pendingActionCache.set(key, { action, timestamp: Date.now() });
+  }
+}
 
 /**
  * Handle natural language message sent to the assistant.
@@ -8,16 +39,88 @@ import { sendSuccess, sendError } from '../utils/response.js';
  */
 export async function handleAssistantMessage(req, res, next) {
   try {
-    const { message } = req.body;
+    const { message, pendingAction: clientPendingAction } = req.body;
 
     if (!message || typeof message !== 'string' || !message.trim()) {
       return sendError(res, 'A non-empty message string is required', 400, 'VALIDATION_ERROR');
     }
 
-    // 1. Parse intent via Gemini
+    const trimmedMsg = message.trim();
+    const activePending = getActivePendingAction(req, clientPendingAction);
+
+    // -------------------------------------------------------------------------
+    // 1. Check for cancellation of pending clarification
+    // -------------------------------------------------------------------------
+    if (activePending && /^(?:cancel|never\s*mind|stop|forget\s*it|abort|no\s*thanks|don't|dont)\b/i.test(trimmedMsg)) {
+      savePendingAction(req, null);
+      return sendSuccess(res, 'Action cancelled', {
+        intent: activePending.intent,
+        action: 'cancelled',
+        reply: 'Cancelled the previous request. How else can I help you?',
+        pendingAction: null,
+      }, 200);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Check if this is a follow-up to a pending create_reminder
+    // -------------------------------------------------------------------------
+    if (activePending && activePending.intent === 'create_reminder') {
+      const dt = parseDateTime(trimmedMsg);
+
+      // If the message contains date or time information, merge it!
+      if (dt && dt.dateObj) {
+        if (dt.isComplete) {
+          // Both date and time are now resolved
+          const title = activePending.parameters?.reminderTitle || extractReminderTitle(trimmedMsg) || 'Reminder';
+          const reminder = await Reminder.create({
+            title: title.trim(),
+            dateTime: dt.dateObj,
+            category: activePending.parameters?.reminderCategory || 'Personal',
+            description: activePending.parameters?.reminderDescription || '',
+          });
+
+          savePendingAction(req, null);
+          const formatted = formatDateTimeKolkata(dt.dateObj);
+          const reply = `I've scheduled a reminder for "${reminder.title}" on ${formatted}.`;
+
+          return sendSuccess(res, 'Reminder created successfully', {
+            intent: 'create_reminder',
+            action: 'create_reminder',
+            reply,
+            result: reminder,
+            pendingAction: null,
+          }, 200);
+        } else if (dt.hasDate && !dt.hasTime) {
+          // Date provided, but time is still needed
+          const updatedPending = {
+            ...activePending,
+            parameters: {
+              ...activePending.parameters,
+              tempDateObj: dt.dateObj.toISOString(),
+            },
+            missingFields: ['time'],
+          };
+          savePendingAction(req, updatedPending);
+          const title = updatedPending.parameters?.reminderTitle || 'this';
+          const reply = `What time would you like to be reminded to ${title}?`;
+
+          return sendSuccess(res, 'More information is required', {
+            intent: 'create_reminder',
+            needsClarification: true,
+            clarificationQuestion: reply,
+            reply,
+            pendingAction: updatedPending,
+          }, 200);
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Parse intent via Gemini (or pre-parse create_reminder if explicit)
+    // -------------------------------------------------------------------------
     let proposal;
     try {
-      proposal = await parseUserIntent(message);
+      proposal = await parseUserIntent(trimmedMsg);
     } catch (aiError) {
       console.error('[Assistant] Gemini parse failure:', aiError.message);
 
@@ -48,11 +151,21 @@ export async function handleAssistantMessage(req, res, next) {
       );
     }
 
-    // 2. Execute action with Mongoose models
-    const actionResult = await executeAction(proposal, message);
+    // -------------------------------------------------------------------------
+    // 4. Execute action with Mongoose models
+    // -------------------------------------------------------------------------
+    const actionResult = await executeAction(proposal, trimmedMsg);
 
-    // 3. Format response according to outcome
+    // -------------------------------------------------------------------------
+    // 5. Format response according to outcome
+    // -------------------------------------------------------------------------
     if (actionResult.needsClarification) {
+      const pending = actionResult.pendingAction || {
+        intent: actionResult.intent,
+        parameters: proposal.parameters || {},
+      };
+      savePendingAction(req, pending);
+
       return sendSuccess(
         res,
         'More information is required',
@@ -61,10 +174,14 @@ export async function handleAssistantMessage(req, res, next) {
           needsClarification: true,
           clarificationQuestion: actionResult.clarificationQuestion,
           reply: actionResult.reply,
+          pendingAction: pending,
         },
         200
       );
     }
+
+    // Action succeeded or does not need clarification -> clear pending state
+    savePendingAction(req, null);
 
     if (actionResult.requiresConfirmation) {
       return sendSuccess(
@@ -77,6 +194,7 @@ export async function handleAssistantMessage(req, res, next) {
           reply: actionResult.reply,
           targetId: actionResult.targetId,
           task: actionResult.task,
+          pendingAction: null,
         },
         200
       );
@@ -91,6 +209,7 @@ export async function handleAssistantMessage(req, res, next) {
         action: actionResult.action || actionResult.intent,
         reply: actionResult.reply,
         result: actionResult.result,
+        pendingAction: null,
       },
       200
     );
@@ -130,4 +249,3 @@ export default {
   handleAssistantMessage,
   handleAssistantConfirm,
 };
-

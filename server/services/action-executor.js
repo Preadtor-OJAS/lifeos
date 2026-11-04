@@ -3,6 +3,7 @@ import Expense from '../models/Expense.js';
 import Reminder from '../models/Reminder.js';
 import { ALLOWED_INTENTS } from './gemini-service.js';
 import { isValidObjectId } from '../utils/validate-id.js';
+import { parseDateTime, extractReminderTitle, formatDateTimeKolkata } from '../utils/date-parser.js';
 
 /**
  * Format currency in Indian Rupees.
@@ -15,20 +16,7 @@ function formatCurrency(amount) {
   }).format(amount);
 }
 
-/**
- * Format a Date object to readable date and time in Asia/Kolkata timezone.
- */
-function formatDateTimeKolkata(date) {
-  const d = date instanceof Date ? date : new Date(date);
-  return d.toLocaleString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  });
-}
+
 
 /**
  * Validates and executes an AI-proposed action against the database.
@@ -52,13 +40,46 @@ export async function executeAction(proposal, userMessage = '') {
 
   // 2. Handle clarification requests
   if (needsClarification) {
-    return {
-      intent,
-      needsClarification: true,
-      clarificationQuestion: clarificationQuestion || reply || 'Could you please provide more details?',
-      reply: clarificationQuestion || reply || 'Could you please provide more details?',
-      result: null,
-    };
+    // Override if create_reminder and userMessage already contains full date/time
+    if (intent === 'create_reminder' && userMessage) {
+      const dt = parseDateTime(userMessage);
+      if (dt && dt.isComplete && dt.dateObj) {
+        parameters.reminderDateTime = dt.isoString;
+        if (!parameters.reminderTitle) {
+          parameters.reminderTitle = extractReminderTitle(userMessage);
+        }
+        // Proceed without returning early!
+      } else {
+        const titleHint = parameters.reminderTitle || extractReminderTitle(userMessage);
+        const question = dt && dt.hasDate && !dt.hasTime
+          ? `What time would you like to be reminded to ${titleHint || 'do this'}?`
+          : clarificationQuestion || `When and what time would you like to be reminded to ${titleHint || 'do this'}?`;
+
+        return {
+          intent,
+          needsClarification: true,
+          clarificationQuestion: question,
+          reply: question,
+          result: null,
+          pendingAction: {
+            intent: 'create_reminder',
+            parameters: {
+              reminderTitle: titleHint,
+              reminderDateTime: dt && dt.hasDate ? dt.isoString : null,
+            },
+            missingFields: dt && dt.hasDate ? ['time'] : ['reminderDateTime'],
+          },
+        };
+      }
+    } else {
+      return {
+        intent,
+        needsClarification: true,
+        clarificationQuestion: clarificationQuestion || reply || 'Could you please provide more details?',
+        reply: clarificationQuestion || reply || 'Could you please provide more details?',
+        result: null,
+      };
+    }
   }
 
   // 3. Handle confirmation-required actions (e.g., delete_task)
@@ -394,15 +415,9 @@ export async function executeAction(proposal, userMessage = '') {
     // REMINDERS
     // -------------------------------------------------------------------------
     case 'create_reminder': {
-      const title = parameters.reminderTitle || parameters.searchQuery;
+      let title = parameters.reminderTitle || parameters.searchQuery;
       if (!title || typeof title !== 'string' || !title.trim()) {
-        return {
-          intent: 'create_reminder',
-          needsClarification: true,
-          clarificationQuestion: 'What would you like to be reminded about?',
-          reply: 'What would you like to be reminded about?',
-          result: null,
-        };
+        title = extractReminderTitle(userMessage);
       }
 
       let reminderDate = null;
@@ -411,27 +426,47 @@ export async function executeAction(proposal, userMessage = '') {
         if (!isNaN(d.getTime())) reminderDate = d;
       }
       if (!reminderDate && userMessage) {
-        const tmMatch = userMessage.match(/tomorrow(?:\s+at)?\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
-        if (tmMatch) {
-          const now = new Date();
-          const target = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-          let hours = parseInt(tmMatch[1], 10);
-          const minutes = tmMatch[2] ? parseInt(tmMatch[2], 10) : 0;
-          const ampm = tmMatch[3] ? tmMatch[3].toLowerCase() : null;
-          if (ampm === 'pm' && hours < 12) hours += 12;
-          if (ampm === 'am' && hours === 12) hours = 0;
-          target.setHours(hours, minutes, 0, 0);
-          reminderDate = target;
+        const dt = parseDateTime(userMessage);
+        if (dt && dt.dateObj) {
+          reminderDate = dt.dateObj;
         }
       }
 
-      if (!reminderDate) {
+      if (!title || typeof title !== 'string' || !title.trim()) {
         return {
           intent: 'create_reminder',
           needsClarification: true,
-          clarificationQuestion: `When and what time would you like to be reminded to "${title}"?`,
-          reply: `When and what time would you like to be reminded to "${title}"?`,
+          clarificationQuestion: 'What would you like to be reminded about?',
+          reply: 'What would you like to be reminded about?',
           result: null,
+          pendingAction: {
+            intent: 'create_reminder',
+            parameters: { reminderDateTime: reminderDate ? reminderDate.toISOString() : null },
+            missingFields: ['reminderTitle'],
+          },
+        };
+      }
+
+      if (!reminderDate) {
+        const dt = userMessage ? parseDateTime(userMessage) : null;
+        const question = dt && dt.hasDate && !dt.hasTime
+          ? `What time would you like to be reminded to ${title.trim()}?`
+          : `When and what time would you like to be reminded to ${title.trim()}?`;
+
+        return {
+          intent: 'create_reminder',
+          needsClarification: true,
+          clarificationQuestion: question,
+          reply: question,
+          result: null,
+          pendingAction: {
+            intent: 'create_reminder',
+            parameters: {
+              reminderTitle: title.trim(),
+              reminderDateTime: dt && dt.hasDate ? dt.isoString : null,
+            },
+            missingFields: dt && dt.hasDate ? ['time'] : ['reminderDateTime'],
+          },
         };
       }
 
@@ -450,6 +485,7 @@ export async function executeAction(proposal, userMessage = '') {
         action: 'create_reminder',
         reply: friendlyReply,
         result: reminder,
+        pendingAction: null,
       };
     }
 

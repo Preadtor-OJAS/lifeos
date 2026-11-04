@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { parseDateTime, extractReminderTitle } from '../utils/date-parser.js';
 
 let ai = null;
 
@@ -171,6 +172,7 @@ SUPPORTED INTENTS:
    - parameters.taskTitle: Concise name of the task (do NOT repeat words).
    - parameters.taskPriority: 'low' | 'medium' | 'high' (if user mentions 'high priority', 'urgent', or 'important', set 'high'; if 'low priority' set 'low'; default 'medium').
    - parameters.taskDueDate: YYYY-MM-DD (e.g. tomorrow relative to today's date ${timeCtx.isoDate}).
+   - NOTE: If the request specifies an exact time of day (e.g. "at 2 PM", "at 8:00 p.m.") or says "remind me", classify as create_reminder instead!
    - requiresConfirmation: FALSE.
 
 2. list_tasks: View tasks.
@@ -205,10 +207,12 @@ SUPPORTED INTENTS:
    - parameters.startDate / endDate if requested for a specific period (e.g., "this month").
    - requiresConfirmation: FALSE.
 
-8. create_reminder: Schedule a future reminder.
-   - parameters.reminderTitle: Title of the reminder (e.g., "Call Dr Sharma").
-   - parameters.reminderDateTime: ISO 8601 string including timezone offset (+05:30) (e.g. "2026-11-05T15:00:00+05:30").
-   - If time of day is NOT specified (e.g. "remind me tomorrow" without a time), set needsClarification=true and clarificationQuestion="What time would you like to be reminded?".
+8. create_reminder: Schedule a future reminder or appointment.
+   - parameters.reminderTitle: Title of the reminder (e.g., "Call Dr Sharma", "appointment to doctor", "study").
+   - parameters.reminderDateTime: ISO 8601 string including timezone offset (+05:30) (e.g. "2026-11-05T14:00:00+05:30").
+   - IMPORTANT: If the user provides a time (e.g. "at 2 PM", "at 8:00 p.m.", "tomorrow at 2 pm", "today at 8 pm"), extract it immediately and set needsClarification=FALSE!
+   - If time of day is NOT specified (e.g. "remind me tomorrow" without a time), ask: "What time would you like to be reminded?".
+   - Only ask "When and what time would you like to be reminded?" if BOTH date and time are missing.
    - requiresConfirmation: FALSE.
 
 9. list_reminders: View upcoming or completed reminders.
@@ -317,19 +321,40 @@ SUPPORTED INTENTS:
     }
   }
 
-  // Safeguard: Fallback extraction for reminderDateTime if missing in create_reminder with explicit time
-  if (intent === 'create_reminder' && !parameters.reminderDateTime && !parsed.needsClarification) {
-    const tmMatch = userMessage.match(/tomorrow(?:\s+at)?\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
-    if (tmMatch) {
-      const now = new Date();
-      const target = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-      let hours = parseInt(tmMatch[1], 10);
-      const minutes = tmMatch[2] ? parseInt(tmMatch[2], 10) : 0;
-      const ampm = tmMatch[3] ? tmMatch[3].toLowerCase() : null;
-      if (ampm === 'pm' && hours < 12) hours += 12;
-      if (ampm === 'am' && hours === 12) hours = 0;
-      target.setHours(hours, minutes, 0, 0);
-      parameters.reminderDateTime = target.toISOString();
+  // Safeguard: Fallback extraction for create_reminder title & dateTime
+  const isReminderCommand = intent === 'create_reminder' ||
+    /^(?:hey\s+)?(?:remind\s+me|create\s+(?:a\s+)?(?:note|reminder)\s+regarding|set\s+(?:a\s+)?reminder)\b/i.test(userMessage.trim());
+
+  let finalIntent = intent;
+  if (isReminderCommand && finalIntent !== 'create_reminder') {
+    finalIntent = 'create_reminder';
+  }
+
+  if (finalIntent === 'create_reminder') {
+    const dt = parseDateTime(userMessage);
+
+    if (dt && dt.isComplete && dt.isoString) {
+      // Complete date and time extracted from user message
+      parameters.reminderDateTime = dt.isoString;
+      parsed.needsClarification = false;
+      parsed.clarificationQuestion = null;
+    } else if (dt && dt.hasDate && !dt.hasTime) {
+      // Date known, time missing
+      parsed.needsClarification = true;
+      const titleHint = parameters.reminderTitle || extractReminderTitle(userMessage) || 'this';
+      parsed.clarificationQuestion = `What time would you like to be reminded to ${titleHint}?`;
+      parsed.reply = parsed.clarificationQuestion;
+    } else if (!dt) {
+      // Both date and time missing
+      parsed.needsClarification = true;
+      const titleHint = parameters.reminderTitle || extractReminderTitle(userMessage) || 'this';
+      parsed.clarificationQuestion = `When and what time would you like to be reminded to ${titleHint}?`;
+      parsed.reply = parsed.clarificationQuestion;
+    }
+
+    if (!parameters.reminderTitle || !parameters.reminderTitle.trim()) {
+      const extractedTitle = extractReminderTitle(userMessage);
+      if (extractedTitle) parameters.reminderTitle = extractedTitle;
     }
   }
 
@@ -339,7 +364,7 @@ SUPPORTED INTENTS:
   }
 
   return {
-    intent,
+    intent: finalIntent,
     parameters,
     reply: parsed.reply || "I've processed your request.",
     needsClarification: Boolean(parsed.needsClarification),

@@ -28,6 +28,7 @@ Tagline: "Your life, one conversation away."
 | `.env` files | ✅ `server/.env` configured & strictly git-ignored |
 | MongoDB Atlas | ✅ CONNECTED & VERIFIED with live database |
 | Gemini API Engine | ✅ CONNECTED & VERIFIED (`POST /api/assistant/message`, `POST /api/assistant/confirm`) |
+| Multi-Turn Context | ✅ IMPLEMENTED & VERIFIED — Dual-layer `pendingAction` state and deterministic `Asia/Kolkata` date/time follow-up parser |
 | Voice Integration | ✅ IMPLEMENTED & INTEGRATED (Web Speech API + SpeechSynthesis with fallback) |
 | Render Blueprint | ✅ `render.yaml` configured for 1-click cloud deployment |
 

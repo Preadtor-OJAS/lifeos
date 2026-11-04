@@ -112,3 +112,19 @@
 | **Possible impact** | Application startup failure (`[DB] Failed to connect to MongoDB Atlas`) when deployed to Render. |
 | **Status** | **DOCUMENTED WITH GUIDANCE** |
 | **Recommended investigation** | Add `0.0.0.0/0` (Allow Access from Anywhere) in MongoDB Atlas Network Access with a comment "Render Hackathon Deployment", protected by strong MongoDB user credentials. |
+
+---
+
+### ISS-009: Reminder Conversation Flow and Follow-Up Broken Due to Stateless API
+
+| Field | Value |
+|---|---|
+| **Issue** | Reminders with explicit dates/times (e.g., "remind me to study at 8:00 p.m.") were triggering clarification, and subsequent follow-ups (e.g., "today at 8:00 p.m.", "at 2:00 p.m.") returned the generic fallback message. |
+| **Severity** | HIGH |
+| **Evidence** | Live conversation reports on Render deployment |
+| **Affected area** | `server/controllers/assistant-controller.js`, `server/services/action-executor.js`, `gemini-service.js`, `client/src/pages/AssistantPage.jsx` |
+| **Current behavior** | Resolved. Created `server/utils/date-parser.js` for deterministic `Asia/Kolkata` date/time extraction on turn 1. Added dual-layer `pendingAction` state (in request payload + server session cache) that captures clarification context and merges follow-up responses seamlessly. |
+| **Expected behavior** | Reminders with date/time execute immediately on turn 1; missing fields prompt for clarification, and follow-ups merge and execute without generic fallback. |
+| **Possible impact** | None. Fully verified with 100% test pass rate across Tests A, B, C, and D. |
+| **Status** | **RESOLVED** on 2026-11-04 |
+| **Resolution** | Implemented DEC-018; all integration tests passing against live database. |

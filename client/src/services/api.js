@@ -106,7 +106,8 @@ export const remindersAPI = {
 };
 
 export const assistantAPI = {
-  sendMessage: (message) => api.post('/assistant/message', { message }),
+  sendMessage: (message, pendingAction = null) =>
+    api.post('/assistant/message', { message, pendingAction }),
   confirmAction: (action, targetId, confirmed) =>
     api.post('/assistant/confirm', { action, targetId, confirmed }),
 };

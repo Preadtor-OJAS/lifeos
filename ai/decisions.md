@@ -256,3 +256,17 @@
 | **Evidence** | Master Prompt 07 Requirements & verified local production simulation (all 5 checks passed) |
 | **Status** | VERIFIED |
 | **Reasoning** | CONFIRMED |
+
+---
+
+### DEC-018: Conversational Pending Action State & Deterministic Multi-Turn Date Parser
+
+| Field | Value |
+|---|---|
+| **Decision** | Implement client-tracked (`pendingAction` in React state and API request envelope) and server-cached (in-memory map with 10-minute TTL) conversational state for multi-turn clarification questions. Complement Gemini with a deterministic, timezone-aware date/time and title parser (`server/utils/date-parser.js`) localized to `Asia/Kolkata` (UTC+05:30). |
+| **Reason** | Resolves bug where stateless assistant turns caused follow-up time responses (e.g., "at 2:00 p.m.", "today at 8 PM") to be classified as unknown intent and return generic fallback. Also ensures commands with complete date/time are scheduled immediately on the first turn without redundant clarification. |
+| **Affected areas** | `server/utils/date-parser.js`, `server/controllers/assistant-controller.js`, `server/services/gemini-service.js`, `server/services/action-executor.js`, `client/src/services/api.js`, `client/src/pages/AssistantPage.jsx` |
+| **Trade-offs** | Dual-layer tracking (request envelope + server session cache) guarantees state preservation regardless of whether client sends `pendingAction` explicitly. |
+| **Evidence** | Integration test suite passing 100% across all 4 mandatory reminder turns (Tests A, B, C, D) |
+| **Status** | VERIFIED |
+| **Reasoning** | CONFIRMED |

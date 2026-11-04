@@ -26,6 +26,8 @@ export default function AssistantPage() {
   const [inputValue, setInputValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorNotice, setErrorNotice] = useState(null);
+  const [pendingAction, setPendingAction] = useState(null);
+  const pendingActionRef = useRef(null);
   const [messages, setMessages] = useState([
     {
       id: 'm-1',
@@ -75,11 +77,21 @@ export default function AssistantPage() {
     setMessages((prev) => [...prev, userMsg]);
 
     try {
-      const response = await assistantAPI.sendMessage(text.trim());
+      const currentPending = pendingActionRef.current;
+      const response = await assistantAPI.sendMessage(text.trim(), currentPending);
       const data = response?.data;
 
       if (!data) {
         throw new Error('Received an empty response from assistant.');
+      }
+
+      // Track or clear pendingAction across conversation turns
+      if (data.needsClarification && data.pendingAction) {
+        setPendingAction(data.pendingAction);
+        pendingActionRef.current = data.pendingAction;
+      } else {
+        setPendingAction(null);
+        pendingActionRef.current = null;
       }
 
       // Check if action requires user confirmation (e.g., delete_task)
@@ -262,6 +274,8 @@ export default function AssistantPage() {
 
   const handleClearHistory = () => {
     stopSpeaking();
+    setPendingAction(null);
+    pendingActionRef.current = null;
     setMessages([
       {
         id: generateId(),
