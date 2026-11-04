@@ -632,21 +632,84 @@ export default function AssistantPage() {
           </div>
         )}
 
-        {/* Text Input Bar (Immediate submission on Enter / Send) */}
-        <form onSubmit={handleTextSubmit} className="mt-4 pt-4 border-t border-dark-700/50 flex gap-2">
-          <input
-            ref={inputRef}
-            type="text"
-            className="flex-1 px-4 py-2.5 bg-dark-700/50 border border-dark-600 rounded-xl text-gray-100 placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500"
-            placeholder="Type a command or query (e.g., 'Add a task to review docs')..."
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            disabled={isSubmitting}
-          />
-          <Button type="submit" variant="primary" size="md" disabled={isSubmitting || !inputValue.trim()}>
-            <Send className="w-4 h-4 mr-1" />
-            {isSubmitting ? 'Sending...' : 'Send'}
-          </Button>
+        {/* Bottom Error Notice (if error occurs while scrolled to bottom) */}
+        {errorNotice && (
+          <div className="mt-3 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs animate-fadeIn">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+              <p>{errorNotice}</p>
+            </div>
+            <button
+              onClick={() => setErrorNotice(null)}
+              className="text-xs text-amber-400 hover:text-white"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {/* Text & Voice Input Bar */}
+        <form onSubmit={handleTextSubmit} className="mt-4 pt-4 border-t border-dark-700/50 flex flex-col sm:flex-row gap-2">
+          <div className="relative flex-1 min-w-0">
+            <input
+              ref={inputRef}
+              type="text"
+              className="w-full px-4 py-2.5 bg-dark-700/50 border border-dark-600 rounded-xl text-gray-100 placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500"
+              placeholder="Type a command or query (e.g., 'Add a task to review docs')..."
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              disabled={isSubmitting}
+            />
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Prominent Talk to AI voice button */}
+            <button
+              type="button"
+              onClick={handleToggleMic}
+              disabled={isSubmitting || micState === 'processing'}
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-dark-900 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex-1 sm:flex-none ${
+                micState === 'listening'
+                  ? 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white shadow-lg shadow-red-500/30 border border-red-400/40 animate-pulse'
+                  : 'bg-gradient-to-r from-accent-600 via-indigo-600 to-violet-600 hover:from-accent-500 hover:via-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-600/25 border border-indigo-400/30'
+              }`}
+              title={
+                micState === 'listening'
+                  ? 'Listening... Click to stop'
+                  : micState === 'speaking'
+                  ? 'Speaking... Click to stop'
+                  : 'Click to speak to LifeOS'
+              }
+            >
+              {micState === 'listening' ? (
+                <>
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-300 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                  </span>
+                  <Mic className="w-4 h-4 text-white animate-pulse" />
+                  <span>Listening...</span>
+                </>
+              ) : (
+                <>
+                  <Mic className="w-4 h-4 text-indigo-200" />
+                  <span>Talk to AI</span>
+                </>
+              )}
+            </button>
+
+            {/* Send typed message button */}
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              disabled={isSubmitting || !inputValue.trim()}
+              className="flex-1 sm:flex-none px-4 py-2.5"
+            >
+              <Send className="w-4 h-4 mr-1" />
+              {isSubmitting ? 'Sending...' : 'Send'}
+            </Button>
+          </div>
         </form>
       </Card>
     </div>

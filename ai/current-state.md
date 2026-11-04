@@ -134,7 +134,7 @@ Tagline: "Your life, one conversation away."
 | Route | Page Component | Features & Status |
 |---|---|---|
 | `/` | `DashboardPage.jsx` | ✅ CONNECTED & VERIFIED — Live metrics, real pending/priority tasks, real expense category breakdown (Recharts), real upcoming reminders, quick action modals |
-| `/assistant` | `AssistantPage.jsx` | ✅ CONNECTED & VERIFIED — Live Gemini conversational engine, Web Speech API recognition, SpeechSynthesis audio responses, stop speaking control, delete confirmation modals, quick prompts, text fallback |
+| `/assistant` | `AssistantPage.jsx` | ✅ CONNECTED & VERIFIED — Live Gemini conversational engine, dual voice activation (top visualizer & bottom "Talk to AI" input bar button), Web Speech API recognition, 1.5s silence countdown, SpeechSynthesis audio responses, stop speaking control, delete confirmation modals, quick prompts, text fallback |
 | `/tasks` | `TasksPage.jsx` | ✅ CONNECTED & VERIFIED — Live MongoDB tasks fetch, search/priority/status filters, real create/edit/delete/complete operations |
 | `/expenses` | `ExpensesPage.jsx` | ✅ CONNECTED & VERIFIED — Live MongoDB expenses fetch, real summary stats, Recharts category distribution, search/category filters, create/delete |
 | `/reminders` | `RemindersPage.jsx` | ✅ CONNECTED & VERIFIED — Live MongoDB reminders, upcoming/completed tabs, real create/delete/toggle complete operations, Asia/Kolkata timezone support |
