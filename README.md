@@ -18,7 +18,7 @@
 | Resource | Link / Value |
 |---|---|
 | **GitHub Repository** | [https://github.com/Preadtor-OJAS/lifeos](https://github.com/Preadtor-OJAS/lifeos) |
-| **Live Application URL** | `[Deploying on Render — Instructions in Section 11]` |
+| **Live Application URL** | https://lifeos-nru2.onrender.com/|
 
 
 ---
