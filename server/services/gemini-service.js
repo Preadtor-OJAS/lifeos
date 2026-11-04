@@ -229,10 +229,9 @@ SUPPORTED INTENTS:
     - needsClarification: FALSE.`;
 
   const candidateModels = [
-    'gemini-3.1-flash-lite',
     'gemini-flash-lite-latest',
-    'gemini-3.1-flash-lite-preview',
-    'gemini-3-flash-preview',
+    'gemini-2.5-flash',
+    'gemini-3.1-flash-lite',
   ];
 
   let lastError = null;
@@ -240,7 +239,7 @@ SUPPORTED INTENTS:
 
   for (const model of candidateModels) {
     let succeeded = false;
-    for (let attempt = 1; attempt <= 3; attempt++) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
       try {
         const generatePromise = client.models.generateContent({
           model,
@@ -254,7 +253,7 @@ SUPPORTED INTENTS:
         });
 
         const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error(`Timeout after 15s with model ${model}`)), 15000)
+          setTimeout(() => reject(new Error(`Timeout after 6s with model ${model}`)), 6000)
         );
 
         const response = await Promise.race([generatePromise, timeoutPromise]);
@@ -266,13 +265,13 @@ SUPPORTED INTENTS:
         }
       } catch (err) {
         lastError = err;
-        const isTransient = err.status === 503 || err.status === 429 || (err.message && (err.message.includes('503') || err.message.includes('429') || err.message.includes('Timeout')));
-        if (isTransient && attempt < 3) {
-          await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
+        const isTransient = err.status === 503 || (err.message && err.message.includes('503'));
+        if (isTransient && attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
           continue;
         }
-        console.warn(`[Gemini] Model ${model} failed (attempt ${attempt}): ${err.message}`);
-        break;
+        console.warn(`[Gemini] Model ${model} failed (attempt ${attempt}): ${err.message?.slice(0, 80)}`);
+        break; // Fast failover to next model candidate
       }
     }
     if (succeeded) break;

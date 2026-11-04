@@ -7,8 +7,8 @@ import {
   Bell,
   Settings,
   X,
-  Zap,
 } from 'lucide-react';
+import LifeOSLogo from '../common/LifeOSLogo.jsx';
 
 const navigationItems = [
   { name: 'Overview', to: '/', icon: LayoutDashboard },
@@ -38,15 +38,7 @@ export default function Sidebar({ isOpen, onClose }) {
       >
         {/* Brand header */}
         <div className="h-16 flex items-center justify-between px-6 border-b border-dark-800">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-accent-600 to-indigo-400 flex items-center justify-center shadow-lg shadow-accent-500/20">
-              <Zap className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <span className="text-lg font-bold tracking-tight text-white">LifeOS</span>
-              <span className="block text-[10px] text-gray-400 font-medium tracking-wide uppercase">AI Workspace</span>
-            </div>
-          </div>
+          <LifeOSLogo size={36} showWordmark={true} />
           <button
             onClick={onClose}
             className="p-1.5 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-dark-800 lg:hidden transition-colors"

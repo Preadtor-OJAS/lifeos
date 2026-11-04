@@ -49,6 +49,8 @@ export function createSpeechRecognizer({
   onStart,
   onEnd,
   language = 'en-IN',
+  interimResults = true,
+  continuous = true,
 }) {
   if (!isSpeechRecognitionSupported()) {
     return null;
@@ -57,8 +59,8 @@ export function createSpeechRecognizer({
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const recognition = new SpeechRecognition();
 
-  recognition.continuous = false;
-  recognition.interimResults = false;
+  recognition.continuous = continuous;
+  recognition.interimResults = interimResults;
   recognition.lang = language;
   recognition.maxAlternatives = 1;
 
@@ -67,9 +69,15 @@ export function createSpeechRecognizer({
   };
 
   recognition.onresult = (event) => {
-    if (event.results && event.results[0] && event.results[0][0]) {
-      const transcript = event.results[0][0].transcript;
-      if (onResult) onResult(transcript.trim());
+    let fullTranscript = '';
+    for (let i = 0; i < event.results.length; ++i) {
+      if (event.results[i] && event.results[i][0]) {
+        fullTranscript += event.results[i][0].transcript;
+      }
+    }
+    const trimmed = fullTranscript.trim();
+    if (trimmed && onResult) {
+      onResult(trimmed);
     }
   };
 

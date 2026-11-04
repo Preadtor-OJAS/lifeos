@@ -38,6 +38,7 @@ function savePendingAction(req, action) {
  * POST /api/assistant/message
  */
 export async function handleAssistantMessage(req, res, next) {
+  const reqStart = performance.now();
   try {
     const { message, pendingAction: clientPendingAction } = req.body;
 
@@ -53,11 +54,13 @@ export async function handleAssistantMessage(req, res, next) {
     // -------------------------------------------------------------------------
     if (activePending && /^(?:cancel|never\s*mind|stop|forget\s*it|abort|no\s*thanks|don't|dont)\b/i.test(trimmedMsg)) {
       savePendingAction(req, null);
+      const totalMs = Math.round(performance.now() - reqStart);
       return sendSuccess(res, 'Action cancelled', {
         intent: activePending.intent,
         action: 'cancelled',
         reply: 'Cancelled the previous request. How else can I help you?',
         pendingAction: null,
+        timing: { geminiMs: 0, dbMs: 0, totalMs },
       }, 200);
     }
 
@@ -70,7 +73,7 @@ export async function handleAssistantMessage(req, res, next) {
       // If the message contains date or time information, merge it!
       if (dt && dt.dateObj) {
         if (dt.isComplete) {
-          // Both date and time are now resolved
+          const dbStart = performance.now();
           const title = activePending.parameters?.reminderTitle || extractReminderTitle(trimmedMsg) || 'Reminder';
           const reminder = await Reminder.create({
             title: title.trim(),
@@ -78,10 +81,13 @@ export async function handleAssistantMessage(req, res, next) {
             category: activePending.parameters?.reminderCategory || 'Personal',
             description: activePending.parameters?.reminderDescription || '',
           });
+          const dbMs = Math.round(performance.now() - dbStart);
+          const totalMs = Math.round(performance.now() - reqStart);
 
           savePendingAction(req, null);
           const formatted = formatDateTimeKolkata(dt.dateObj);
           const reply = `I've scheduled a reminder for "${reminder.title}" on ${formatted}.`;
+          console.log(`[Perf] Follow-up Reminder: Total: ${totalMs}ms | Gemini: 0ms | DB: ${dbMs}ms`);
 
           return sendSuccess(res, 'Reminder created successfully', {
             intent: 'create_reminder',
@@ -89,6 +95,7 @@ export async function handleAssistantMessage(req, res, next) {
             reply,
             result: reminder,
             pendingAction: null,
+            timing: { geminiMs: 0, dbMs, totalMs },
           }, 200);
         } else if (dt.hasDate && !dt.hasTime) {
           // Date provided, but time is still needed
@@ -103,6 +110,7 @@ export async function handleAssistantMessage(req, res, next) {
           savePendingAction(req, updatedPending);
           const title = updatedPending.parameters?.reminderTitle || 'this';
           const reply = `What time would you like to be reminded to ${title}?`;
+          const totalMs = Math.round(performance.now() - reqStart);
 
           return sendSuccess(res, 'More information is required', {
             intent: 'create_reminder',
@@ -110,6 +118,7 @@ export async function handleAssistantMessage(req, res, next) {
             clarificationQuestion: reply,
             reply,
             pendingAction: updatedPending,
+            timing: { geminiMs: 0, dbMs: 0, totalMs },
           }, 200);
         }
       }
@@ -119,12 +128,14 @@ export async function handleAssistantMessage(req, res, next) {
     // 3. Parse intent via Gemini (or pre-parse create_reminder if explicit)
     // -------------------------------------------------------------------------
     let proposal;
+    let aiMs = 0;
     try {
+      const aiStart = performance.now();
       proposal = await parseUserIntent(trimmedMsg);
+      aiMs = Math.round(performance.now() - aiStart);
     } catch (aiError) {
       console.error('[Assistant] Gemini parse failure:', aiError.message);
 
-      // Distinguish API key / quota / connection issues
       if (aiError.message.includes('API key') || aiError.message.includes('GEMINI_API_KEY')) {
         return sendError(
           res,
@@ -154,7 +165,12 @@ export async function handleAssistantMessage(req, res, next) {
     // -------------------------------------------------------------------------
     // 4. Execute action with Mongoose models
     // -------------------------------------------------------------------------
+    const dbStart = performance.now();
     const actionResult = await executeAction(proposal, trimmedMsg);
+    const dbMs = Math.round(performance.now() - dbStart);
+    const totalMs = Math.round(performance.now() - reqStart);
+
+    console.log(`[Perf] Total: ${totalMs}ms | Gemini: ${aiMs}ms | DB: ${dbMs}ms | Action: ${actionResult.action || actionResult.intent}`);
 
     // -------------------------------------------------------------------------
     // 5. Format response according to outcome
@@ -175,6 +191,7 @@ export async function handleAssistantMessage(req, res, next) {
           clarificationQuestion: actionResult.clarificationQuestion,
           reply: actionResult.reply,
           pendingAction: pending,
+          timing: { geminiMs: aiMs, dbMs, totalMs },
         },
         200
       );
@@ -195,6 +212,7 @@ export async function handleAssistantMessage(req, res, next) {
           targetId: actionResult.targetId,
           task: actionResult.task,
           pendingAction: null,
+          timing: { geminiMs: aiMs, dbMs, totalMs },
         },
         200
       );
@@ -210,6 +228,7 @@ export async function handleAssistantMessage(req, res, next) {
         reply: actionResult.reply,
         result: actionResult.result,
         pendingAction: null,
+        timing: { geminiMs: aiMs, dbMs, totalMs },
       },
       200
     );

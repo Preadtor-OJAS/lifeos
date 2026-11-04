@@ -5,7 +5,12 @@ import { Mic, MicOff, Loader2, Volume2, Square } from 'lucide-react';
  * Displays interactive microphone state with visual waveforms for:
  * 'idle' | 'listening' | 'processing' | 'speaking'
  */
-export default function VoiceVisualizer({ state = 'idle', onToggleMic, onStopSpeaking }) {
+export default function VoiceVisualizer({
+  state = 'idle',
+  statusLabel = null,
+  onToggleMic,
+  onStopSpeaking,
+}) {
   const isListening = state === 'listening';
   const isProcessing = state === 'processing';
   const isSpeaking = state === 'speaking';
@@ -101,13 +106,14 @@ export default function VoiceVisualizer({ state = 'idle', onToggleMic, onStopSpe
                 : 'bg-gray-500'
             }`}
           />
-          {isListening
-            ? 'Listening (Speak now)...'
-            : isProcessing
-            ? 'Thinking...'
-            : isSpeaking
-            ? 'Speaking (Click to Stop)'
-            : 'Tap to Speak'}
+          {statusLabel ||
+            (isListening
+              ? 'Listening (Speak now)...'
+              : isProcessing
+              ? 'Understanding...'
+              : isSpeaking
+              ? 'Speaking (Click to Stop)'
+              : 'Tap to Speak')}
         </span>
       </div>
 
