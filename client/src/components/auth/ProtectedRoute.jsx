@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth } from '@clerk/react';
 import { Navigate, useLocation } from 'react-router-dom';
 import LoadingState from '../common/LoadingState.jsx';
 import { setAuthTokenGetter } from '../../services/api.js';

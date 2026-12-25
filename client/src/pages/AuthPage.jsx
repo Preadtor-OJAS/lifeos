@@ -1,4 +1,4 @@
-import { SignIn, SignUp, useAuth } from '@clerk/clerk-react';
+import { SignIn, SignUp, useAuth } from '@clerk/react';
 import { Navigate } from 'react-router-dom';
 import { AudioWaveform, CheckSquare, Wallet, Bell } from 'lucide-react';
 import LifeOSLogo from '../components/common/LifeOSLogo.jsx';

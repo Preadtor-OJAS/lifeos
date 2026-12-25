@@ -38,7 +38,8 @@ export const clerkAppearance = {
     identityPreviewEditButton: 'text-[#66FCF1] hover:text-[#45A29E]',
     formFieldWarningText: 'text-amber-300',
     formFieldErrorText: 'text-red-400',
-    alertText: 'text-red-300',
+    alert: 'overflow-hidden break-words',
+    alertText: 'text-red-300 break-words min-w-0 whitespace-normal',
     userButtonPopoverCard:
       'bg-[#12161d] border border-[rgba(197,198,199,0.14)] shadow-2xl shadow-black/60',
     userButtonPopoverActionButton: 'text-[#C5C6C7] hover:bg-[#1F2833] hover:text-white',

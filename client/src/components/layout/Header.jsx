@@ -1,5 +1,5 @@
 import { Menu, Bell, Calendar } from 'lucide-react';
-import { UserButton, useUser } from '@clerk/clerk-react';
+import { UserButton, useUser } from '@clerk/react';
 import { getCurrentDateString } from '../../utils/formatters.js';
 
 export default function Header({ onMenuClick, title, subtitle }) {
