@@ -1,74 +1,111 @@
+import { useMemo } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { formatCurrency } from '../../utils/formatters.js';
-
-const COLORS = [
-  '#66FCF1', // Electric Cyan (primary)
-  '#45A29E', // Secondary Cyan
-  '#C5C6C7', // Cool Silver Grey
-  '#38bdf8', // Sky Blue
-  '#4b6b82', // Steel Blue Slate
-  '#94a3b8', // Slate
-  '#334155', // Deep Charcoal Blue
-];
+import { assignSeriesColors, CHART_THEME } from '../../utils/chartColors.js';
 
 export default function ExpenseChart({ data = [] }) {
+  const totalAmount = useMemo(
+    () => data.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
+    [data]
+  );
+
+  const segmentColors = useMemo(
+    () => assignSeriesColors(data, 'category'),
+    [data]
+  );
+
   if (!data || data.length === 0) {
     return (
-      <div className="h-64 flex items-center justify-center text-sm text-gray-500">
+      <div className="h-64 flex items-center justify-center text-sm text-[#C5C6C7]/70">
         No expense data available for visualization
       </div>
     );
   }
 
   return (
-    <div className="w-full h-64 flex flex-col items-center justify-center">
-      <ResponsiveContainer width="100%" height="100%">
-        <PieChart>
-          <Pie
-            data={data}
-            cx="50%"
-            cy="50%"
-            innerRadius={55}
-            outerRadius={85}
-            paddingAngle={4}
-            dataKey="amount"
-            nameKey="category"
-          >
-            {data.map((entry, index) => (
-              <Cell
-                key={`cell-${index}`}
-                fill={COLORS[index % COLORS.length]}
-                stroke="#0B0C10"
-                strokeWidth={2}
-              />
-            ))}
-          </Pie>
-          <Tooltip
-            content={({ active, payload }) => {
-              if (active && payload && payload.length) {
+    <div className="w-full flex flex-col items-center">
+      <div className="w-full h-60">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={data}
+              cx="50%"
+              cy="50%"
+              innerRadius={60}
+              outerRadius={92}
+              paddingAngle={3}
+              dataKey="amount"
+              nameKey="category"
+              stroke={CHART_THEME.segmentStroke}
+              strokeWidth={2.5}
+              isAnimationActive={true}
+              animationDuration={650}
+              animationEasing="ease-out"
+            >
+              {data.map((entry, index) => (
+                <Cell
+                  key={`cell-${entry.category}-${index}`}
+                  fill={segmentColors[index]}
+                  className="outline-none transition-opacity duration-200 hover:opacity-90"
+                />
+              ))}
+            </Pie>
+            <Tooltip
+              content={({ active, payload }) => {
+                if (!active || !payload || !payload.length) return null;
                 const item = payload[0].payload;
+                const idx = data.findIndex((d) => d.category === item.category);
+                const swatch = segmentColors[idx >= 0 ? idx : 0];
+                const amount = Number(item.amount) || 0;
+                const percent =
+                  totalAmount > 0 ? ((amount / totalAmount) * 100).toFixed(1) : '0.0';
+
                 return (
-                  <div className="bg-[#0B0C10]/95 border border-[#45A29E]/40 p-2.5 rounded-xl shadow-xl text-xs">
-                    <p className="font-semibold text-white">{item.category}</p>
-                    <p className="text-[#66FCF1] font-medium mt-0.5">
-                      {formatCurrency(item.amount)}
-                    </p>
+                  <div
+                    className="rounded-xl px-3.5 py-2.5 shadow-2xl shadow-black/60 backdrop-blur-md text-xs min-w-[155px]"
+                    style={{
+                      backgroundColor: CHART_THEME.tooltipBg,
+                      border: `1px solid ${CHART_THEME.tooltipBorder}`,
+                    }}
+                  >
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: swatch }}
+                      />
+                      <p className="font-semibold text-white truncate">
+                        {item.category}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 pl-4">
+                      <span className="font-semibold text-white">
+                        {formatCurrency(amount)}
+                      </span>
+                      <span
+                        className="font-medium tabular-nums"
+                        style={{ color: swatch }}
+                      >
+                        {percent}%
+                      </span>
+                    </div>
                   </div>
                 );
-              }
-              return null;
-            }}
-          />
-        </PieChart>
-      </ResponsiveContainer>
+              }}
+            />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
 
-      {/* Legend list */}
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-2 px-2">
+      {/* High-contrast legend matched 1:1 with chart segments */}
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 mt-3 px-2">
         {data.map((item, index) => (
-          <div key={item.category} className="flex items-center gap-1.5 text-xs text-gray-400">
+          <div
+            key={item.category}
+            className="flex items-center gap-2 text-xs font-medium text-white/90"
+          >
             <span
               className="w-2.5 h-2.5 rounded-full shrink-0"
-              style={{ backgroundColor: COLORS[index % COLORS.length] }}
+              style={{ backgroundColor: segmentColors[index] }}
             />
             <span>{item.category}</span>
           </div>

@@ -1,5 +1,14 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
+let authTokenGetter = null;
+
+/**
+ * Registers the Clerk getToken() function so API requests include Bearer auth.
+ */
+export function setAuthTokenGetter(getter) {
+  authTokenGetter = typeof getter === 'function' ? getter : null;
+}
+
 /**
  * Centralized API service using native fetch.
  * All HTTP requests to the backend go through this module.
@@ -8,9 +17,22 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 async function request(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
 
+  const authHeaders = {};
+  if (authTokenGetter) {
+    try {
+      const token = await authTokenGetter();
+      if (token) {
+        authHeaders.Authorization = `Bearer ${token}`;
+      }
+    } catch (err) {
+      console.warn('Could not retrieve auth token:', err?.message);
+    }
+  }
+
   const config = {
     headers: {
       'Content-Type': 'application/json',
+      ...authHeaders,
       ...options.headers,
     },
     ...options,

@@ -1,8 +1,17 @@
-import { Menu, Bell, User, Calendar } from 'lucide-react';
+import { Menu, Bell, Calendar } from 'lucide-react';
+import { UserButton, useUser } from '@clerk/clerk-react';
 import { getCurrentDateString } from '../../utils/formatters.js';
 
 export default function Header({ onMenuClick, title, subtitle }) {
   const currentDate = getCurrentDateString();
+  const { user } = useUser();
+
+  const displayName =
+    user?.fullName ||
+    user?.firstName ||
+    user?.primaryEmailAddress?.emailAddress?.split('@')[0] ||
+    'LifeOS User';
+  const displayEmail = user?.primaryEmailAddress?.emailAddress || 'Personal Plan';
 
   return (
     <header className="h-16 bg-[#0B0C10]/80 backdrop-blur-md border-b border-[var(--border)] px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30">
@@ -40,14 +49,19 @@ export default function Header({ onMenuClick, title, subtitle }) {
           <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#66FCF1] ring-2 ring-[#0B0C10]" />
         </div>
 
-        {/* User Avatar */}
+        {/* Authenticated User Profile & Menu */}
         <div className="flex items-center gap-2.5 pl-3 border-l border-[var(--border)]">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#45A29E] to-[#66FCF1] flex items-center justify-center text-[#0B0C10] font-semibold text-xs shadow-[0_0_14px_rgba(102,252,241,0.18)]">
-            <User className="w-4 h-4" />
-          </div>
-          <div className="hidden lg:block text-left">
-            <span className="block text-xs font-semibold text-white">Alex Morgan</span>
-            <span className="block text-[10px] text-[#C5C6C7]/70">Personal Plan</span>
+          <UserButton
+            afterSignOutUrl="/sign-in"
+            appearance={{
+              elements: {
+                avatarBox: 'w-9 h-9 ring-2 ring-[#45A29E]/60 hover:ring-[#66FCF1] transition-all',
+              },
+            }}
+          />
+          <div className="hidden lg:block text-left max-w-[160px]">
+            <span className="block text-xs font-semibold text-white truncate">{displayName}</span>
+            <span className="block text-[10px] text-[#C5C6C7]/70 truncate">{displayEmail}</span>
           </div>
         </div>
       </div>

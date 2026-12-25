@@ -1,5 +1,6 @@
 import Reminder from '../models/Reminder.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import { escapeRegex } from '../utils/escape-regex.js';
 
 /**
  * Helper to parse date and time strings into a unified Date object.
@@ -25,19 +26,22 @@ function parseDateTimeInput(dateTime, date, time) {
  */
 export async function getReminders(req, res, next) {
   try {
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
     const { status, search, category } = req.query;
-    const filter = {};
+    const filter = { userId };
 
     if (status && ['upcoming', 'completed'].includes(status.toLowerCase())) {
       filter.status = status.toLowerCase();
     }
 
     if (category) {
-      filter.category = category.trim();
+      filter.category = String(category).trim();
     }
 
     if (search && search.trim()) {
-      filter.title = { $regex: search.trim(), $options: 'i' };
+      filter.title = { $regex: escapeRegex(search.trim()), $options: 'i' };
     }
 
     // Sort by dateTime ascending so nearest reminders come first
@@ -53,7 +57,10 @@ export async function getReminders(req, res, next) {
  */
 export async function getReminderById(req, res, next) {
   try {
-    const reminder = await Reminder.findById(req.params.id);
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
+    const reminder = await Reminder.findOne({ _id: req.params.id, userId });
     if (!reminder) {
       return sendError(res, 'Reminder not found', 404, 'NOT_FOUND');
     }
@@ -68,6 +75,9 @@ export async function getReminderById(req, res, next) {
  */
 export async function createReminder(req, res, next) {
   try {
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
     const { title, description, dateTime, date, time, category, status } = req.body;
 
     if (!title || typeof title !== 'string' || !title.trim()) {
@@ -80,6 +90,7 @@ export async function createReminder(req, res, next) {
     }
 
     const reminderData = {
+      userId,
       title: title.trim(),
       dateTime: parsedDateTime,
     };
@@ -107,6 +118,9 @@ export async function createReminder(req, res, next) {
  */
 export async function updateReminder(req, res, next) {
   try {
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
     const { title, description, dateTime, date, time, category, status, completed } = req.body;
     const updateData = {};
 
@@ -138,10 +152,14 @@ export async function updateReminder(req, res, next) {
       updateData.status = completed ? 'completed' : 'upcoming';
     }
 
-    const reminder = await Reminder.findByIdAndUpdate(req.params.id, updateData, {
-      returnDocument: 'after',
-      runValidators: true,
-    });
+    const reminder = await Reminder.findOneAndUpdate(
+      { _id: req.params.id, userId },
+      { $set: updateData },
+      {
+        returnDocument: 'after',
+        runValidators: true,
+      }
+    );
 
     if (!reminder) {
       return sendError(res, 'Reminder not found', 404, 'NOT_FOUND');
@@ -159,7 +177,10 @@ export async function updateReminder(req, res, next) {
  */
 export async function completeReminder(req, res, next) {
   try {
-    const reminder = await Reminder.findById(req.params.id);
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
+    const reminder = await Reminder.findOne({ _id: req.params.id, userId });
     if (!reminder) {
       return sendError(res, 'Reminder not found', 404, 'NOT_FOUND');
     }
@@ -188,7 +209,10 @@ export async function completeReminder(req, res, next) {
  */
 export async function deleteReminder(req, res, next) {
   try {
-    const reminder = await Reminder.findByIdAndDelete(req.params.id);
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
+    const reminder = await Reminder.findOneAndDelete({ _id: req.params.id, userId });
     if (!reminder) {
       return sendError(res, 'Reminder not found', 404, 'NOT_FOUND');
     }

@@ -1,3 +1,4 @@
+import './config/env.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -6,11 +7,13 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 
+import { clerkMiddleware } from '@clerk/express';
 import healthRoutes from './routes/health.js';
 import taskRoutes from './routes/tasks.js';
 import expenseRoutes from './routes/expenses.js';
 import reminderRoutes from './routes/reminders.js';
 import assistantRoutes from './routes/assistant.js';
+import { requireApiAuth } from './middleware/auth.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -71,11 +74,31 @@ if (fs.existsSync(clientDistPath)) {
 // ---------------------------------------------------------------------------
 // API Routes
 // ---------------------------------------------------------------------------
+// Public health endpoint (used by uptime & Render checks)
 app.use('/api', healthRoutes);
-app.use('/api/tasks', taskRoutes);
-app.use('/api/expenses', expenseRoutes);
-app.use('/api/reminders', reminderRoutes);
-app.use('/api/assistant', assistantRoutes);
+
+// Attach Clerk session context and protect domain API routes (fail closed if misconfigured)
+if (process.env.CLERK_SECRET_KEY) {
+  app.use('/api', clerkMiddleware());
+  app.use('/api/tasks', requireApiAuth, taskRoutes);
+  app.use('/api/expenses', requireApiAuth, expenseRoutes);
+  app.use('/api/reminders', requireApiAuth, reminderRoutes);
+  app.use('/api/assistant', requireApiAuth, assistantRoutes);
+} else {
+  const authNotConfigured = (_req, res) =>
+    res.status(503).json({
+      success: false,
+      message: 'Authentication service is not configured on the server.',
+      error: {
+        message: 'CLERK_SECRET_KEY is missing',
+        code: 'AUTH_NOT_CONFIGURED',
+      },
+    });
+  app.use('/api/tasks', authNotConfigured);
+  app.use('/api/expenses', authNotConfigured);
+  app.use('/api/reminders', authNotConfigured);
+  app.use('/api/assistant', authNotConfigured);
+}
 
 // Catch-all 404 handler for unmatched /api routes (returns JSON, never HTML)
 app.use('/api', (req, res) => {

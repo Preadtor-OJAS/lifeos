@@ -1,13 +1,17 @@
 import Task from '../models/Task.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import { escapeRegex } from '../utils/escape-regex.js';
 
 /**
- * List all tasks with optional status, priority, and title search filtering.
+ * List all tasks belonging to the authenticated user.
  */
 export async function getTasks(req, res, next) {
   try {
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
     const { status, priority, search, category } = req.query;
-    const filter = {};
+    const filter = { userId };
 
     if (status && ['pending', 'completed'].includes(status.toLowerCase())) {
       filter.status = status.toLowerCase();
@@ -18,11 +22,11 @@ export async function getTasks(req, res, next) {
     }
 
     if (category) {
-      filter.category = category.trim();
+      filter.category = String(category).trim();
     }
 
     if (search && search.trim()) {
-      filter.title = { $regex: search.trim(), $options: 'i' };
+      filter.title = { $regex: escapeRegex(search.trim()), $options: 'i' };
     }
 
     const tasks = await Task.find(filter).sort({ createdAt: -1 });
@@ -33,11 +37,14 @@ export async function getTasks(req, res, next) {
 }
 
 /**
- * Get a single task by ID.
+ * Get a single task by ID (scoped to owner — returns 404 for another user's ID).
  */
 export async function getTaskById(req, res, next) {
   try {
-    const task = await Task.findById(req.params.id);
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
+    const task = await Task.findOne({ _id: req.params.id, userId });
     if (!task) {
       return sendError(res, 'Task not found', 404, 'NOT_FOUND');
     }
@@ -48,10 +55,13 @@ export async function getTaskById(req, res, next) {
 }
 
 /**
- * Create a new task.
+ * Create a new task owned by the authenticated user.
  */
 export async function createTask(req, res, next) {
   try {
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
     const { title, description, priority, status, category, dueDate } = req.body;
 
     if (!title || typeof title !== 'string' || !title.trim()) {
@@ -59,6 +69,7 @@ export async function createTask(req, res, next) {
     }
 
     const taskData = {
+      userId,
       title: title.trim(),
     };
 
@@ -98,6 +109,9 @@ export async function createTask(req, res, next) {
  */
 export async function updateTask(req, res, next) {
   try {
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
     const { title, description, priority, status, category, dueDate, completed } = req.body;
     const updateData = {};
 
@@ -142,10 +156,14 @@ export async function updateTask(req, res, next) {
       }
     }
 
-    const task = await Task.findByIdAndUpdate(req.params.id, updateData, {
-      returnDocument: 'after',
-      runValidators: true,
-    });
+    const task = await Task.findOneAndUpdate(
+      { _id: req.params.id, userId },
+      { $set: updateData },
+      {
+        returnDocument: 'after',
+        runValidators: true,
+      }
+    );
 
     if (!task) {
       return sendError(res, 'Task not found', 404, 'NOT_FOUND');
@@ -163,7 +181,10 @@ export async function updateTask(req, res, next) {
  */
 export async function toggleTaskComplete(req, res, next) {
   try {
-    const task = await Task.findById(req.params.id);
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
+    const task = await Task.findOne({ _id: req.params.id, userId });
     if (!task) {
       return sendError(res, 'Task not found', 404, 'NOT_FOUND');
     }
@@ -193,7 +214,10 @@ export async function toggleTaskComplete(req, res, next) {
  */
 export async function deleteTask(req, res, next) {
   try {
-    const task = await Task.findByIdAndDelete(req.params.id);
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
+    const task = await Task.findOneAndDelete({ _id: req.params.id, userId });
     if (!task) {
       return sendError(res, 'Task not found', 404, 'NOT_FOUND');
     }

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useAuth } from '@clerk/clerk-react';
 import { Send, Trash2, Sparkles, VolumeX, AlertCircle, Edit2, X, Check, Mic } from 'lucide-react';
 import Card from '../components/common/Card.jsx';
 import Button from '../components/common/Button.jsx';
@@ -13,8 +14,8 @@ import {
 } from '../services/speech.js';
 import { generateId } from '../utils/formatters.js';
 
-const STORAGE_KEY_MESSAGES = 'lifeos_chat_messages';
-const STORAGE_KEY_PENDING = 'lifeos_chat_pending_action';
+const getMessagesKey = (userId) => (userId ? `lifeos_chat_messages_${userId}` : null);
+const getPendingKey = (userId) => (userId ? `lifeos_chat_pending_action_${userId}` : null);
 
 const exampleCommands = [
   'Add a task to complete my assignment tomorrow.',
@@ -31,9 +32,11 @@ const defaultGreeting = {
   timestamp: new Date(),
 };
 
-function getInitialMessages() {
+function getInitialMessages(userId) {
+  const key = getMessagesKey(userId);
+  if (!key) return [defaultGreeting];
   try {
-    const saved = localStorage.getItem(STORAGE_KEY_MESSAGES);
+    const saved = localStorage.getItem(key);
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) {
@@ -49,9 +52,11 @@ function getInitialMessages() {
   return [defaultGreeting];
 }
 
-function getInitialPendingAction() {
+function getInitialPendingAction(userId) {
+  const key = getPendingKey(userId);
+  if (!key) return null;
   try {
-    const saved = localStorage.getItem(STORAGE_KEY_PENDING);
+    const saved = localStorage.getItem(key);
     if (saved) return JSON.parse(saved);
   } catch (err) {
     console.warn('Could not load pending action:', err);
@@ -60,16 +65,29 @@ function getInitialPendingAction() {
 }
 
 export default function AssistantPage() {
+  const { userId } = useAuth();
   const [micState, setMicState] = useState('idle'); // 'idle' | 'listening' | 'processing' | 'speaking'
   const [processingStage, setProcessingStage] = useState(null); // 'Understanding...' | 'Saving...' | null
   const [inputValue, setInputValue] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorNotice, setErrorNotice] = useState(null);
 
-  // Conversational state & persistence
-  const [pendingAction, setPendingAction] = useState(getInitialPendingAction);
+  // Conversational state & per-user persistence
+  const [pendingAction, setPendingAction] = useState(() => getInitialPendingAction(userId));
   const pendingActionRef = useRef(pendingAction);
-  const [messages, setMessages] = useState(getInitialMessages);
+  const [messages, setMessages] = useState(() => getInitialMessages(userId));
+  const prevUserIdRef = useRef(userId);
+
+  // Reload isolated history if authenticated user changes
+  useEffect(() => {
+    if (prevUserIdRef.current !== userId) {
+      prevUserIdRef.current = userId;
+      const nextPending = getInitialPendingAction(userId);
+      setPendingAction(nextPending);
+      pendingActionRef.current = nextPending;
+      setMessages(getInitialMessages(userId));
+    }
+  }, [userId]);
 
   // Voice Review & 1.5s Silence Countdown State
   const [voiceDraft, setVoiceDraft] = useState(null); // { text: string, countdown: number }
@@ -85,27 +103,31 @@ export default function AssistantPage() {
   // Synchronize pendingActionRef
   useEffect(() => {
     pendingActionRef.current = pendingAction;
+    const key = getPendingKey(userId);
+    if (!key) return;
     try {
       if (pendingAction) {
-        localStorage.setItem(STORAGE_KEY_PENDING, JSON.stringify(pendingAction));
+        localStorage.setItem(key, JSON.stringify(pendingAction));
       } else {
-        localStorage.removeItem(STORAGE_KEY_PENDING);
+        localStorage.removeItem(key);
       }
     } catch (err) {
       console.warn('Could not persist pending action:', err);
     }
-  }, [pendingAction]);
+  }, [pendingAction, userId]);
 
-  // Persist messages across page navigation & refresh
+  // Persist messages scoped strictly to signed-in user
   useEffect(() => {
+    const key = getMessagesKey(userId);
+    if (!key) return;
     try {
       // Exclude function callbacks before serializing
       const serializable = messages.map(({ onConfirm, onCancel, ...rest }) => rest);
-      localStorage.setItem(STORAGE_KEY_MESSAGES, JSON.stringify(serializable));
+      localStorage.setItem(key, JSON.stringify(serializable));
     } catch (err) {
       console.warn('Could not persist messages:', err);
     }
-  }, [messages]);
+  }, [messages, userId]);
 
   // Auto-scroll chat
   useEffect(() => {
@@ -476,8 +498,10 @@ export default function AssistantPage() {
     setVoiceDraft(null);
     setPendingAction(null);
     pendingActionRef.current = null;
-    localStorage.removeItem(STORAGE_KEY_MESSAGES);
-    localStorage.removeItem(STORAGE_KEY_PENDING);
+    const msgKey = getMessagesKey(userId);
+    const pendingKey = getPendingKey(userId);
+    if (msgKey) localStorage.removeItem(msgKey);
+    if (pendingKey) localStorage.removeItem(pendingKey);
 
     setMessages([
       {

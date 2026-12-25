@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const taskSchema = new mongoose.Schema(
   {
+    userId: {
+      type: String,
+      required: [true, 'Owner userId is required'],
+      immutable: true,
+      index: true,
+    },
     title: {
       type: String,
       required: [true, 'Task title is required'],
@@ -55,8 +61,9 @@ taskSchema.virtual('completed').get(function () {
   return this.status === 'completed';
 });
 
-// Indexes for common query filters
-taskSchema.index({ status: 1, priority: 1 });
+// Indexes for common per-user query filters
+taskSchema.index({ userId: 1, status: 1, priority: 1 });
+taskSchema.index({ userId: 1, createdAt: -1 });
 taskSchema.index({ title: 'text' });
 
 const Task = mongoose.model('Task', taskSchema);

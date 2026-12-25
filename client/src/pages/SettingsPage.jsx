@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { User, Volume2, Moon, Info, ShieldCheck, Sparkles, Check } from 'lucide-react';
+import { useUser, useClerk } from '@clerk/clerk-react';
+import { Volume2, LogOut } from 'lucide-react';
 import PageHeader from '../components/common/PageHeader.jsx';
 import Card from '../components/common/Card.jsx';
 import Button from '../components/common/Button.jsx';
@@ -15,10 +16,21 @@ import {
 } from '../services/speech.js';
 
 export default function SettingsPage() {
-  const [profile, setProfile] = useState({
-    name: 'Alex Morgan',
-    email: 'alex.morgan@lifeos.internal',
-  });
+  const { user } = useUser();
+  const { signOut } = useClerk();
+
+  const displayName =
+    user?.fullName ||
+    user?.firstName ||
+    user?.primaryEmailAddress?.emailAddress?.split('@')[0] ||
+    'LifeOS User';
+  const displayEmail = user?.primaryEmailAddress?.emailAddress || 'No email on file';
+  const initials = displayName
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   const [voiceSettings, setVoiceSettings] = useState(getStoredVoiceSettings);
   const [availableVoices, setAvailableVoices] = useState([]);
@@ -79,24 +91,49 @@ export default function SettingsPage() {
       />
 
       {/* 1. Profile Presentation */}
-      <Card title="User Profile">
+      <Card
+        title="User Profile"
+        action={
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={() => signOut({ redirectUrl: '/sign-in' })}
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign Out</span>
+          </Button>
+        }
+      >
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-[#45A29E] to-[#66FCF1] flex items-center justify-center text-[#0B0C10] text-2xl font-bold shadow-[0_0_24px_rgba(102,252,241,0.18)] shrink-0">
-            AM
-          </div>
+          {user?.imageUrl ? (
+            <img
+              src={user.imageUrl}
+              alt={displayName}
+              className="w-20 h-20 rounded-2xl object-cover ring-2 ring-[#45A29E]/60 shrink-0"
+            />
+          ) : (
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-[#45A29E] to-[#66FCF1] flex items-center justify-center text-[#0B0C10] text-2xl font-bold shadow-[0_0_24px_rgba(102,252,241,0.18)] shrink-0">
+              {initials}
+            </div>
+          )}
           <div className="flex-1 space-y-3 w-full">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
                 label="Display Name"
-                value={profile.name}
-                onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                value={displayName}
+                readOnly
+                disabled
               />
               <Input
                 label="Email Address"
-                value={profile.email}
-                onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+                value={displayEmail}
+                readOnly
+                disabled
               />
             </div>
+            <p className="text-xs text-[#C5C6C7]/70">
+              Managed via Clerk. Use your profile menu in the top bar to update your account or password.
+            </p>
           </div>
         </div>
       </Card>

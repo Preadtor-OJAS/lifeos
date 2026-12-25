@@ -3,6 +3,7 @@ import Expense from '../models/Expense.js';
 import Reminder from '../models/Reminder.js';
 import { ALLOWED_INTENTS } from './gemini-service.js';
 import { isValidObjectId } from '../utils/validate-id.js';
+import { escapeRegex } from '../utils/escape-regex.js';
 import { parseDateTime, extractReminderTitle, formatDateTimeKolkata } from '../utils/date-parser.js';
 
 /**
@@ -25,7 +26,11 @@ function formatCurrency(amount) {
  * @param {object} proposal - Structured intent from Gemini
  * @returns {Promise<object>} Action execution result and user reply
  */
-export async function executeAction(proposal, userMessage = '') {
+export async function executeAction(proposal, userMessage = '', userId = null) {
+  if (!userId || typeof userId !== 'string' || !userId.trim()) {
+    throw new Error('Authenticated userId is required to execute assistant actions.');
+  }
+
   const { intent, parameters = {}, needsClarification, clarificationQuestion, requiresConfirmation, confirmationMessage, reply } = proposal;
 
   // 1. Strict intent allowlist validation
@@ -95,9 +100,10 @@ export async function executeAction(proposal, userMessage = '') {
       };
     }
 
-    // Find candidate task in DB without deleting
+    // Find candidate task owned by THIS user only (never leak other users' tasks)
     const candidate = await Task.findOne({
-      title: { $regex: titleQuery.trim(), $options: 'i' },
+      userId,
+      title: { $regex: escapeRegex(titleQuery.trim()), $options: 'i' },
     }).sort({ createdAt: -1 });
 
     if (!candidate) {
@@ -142,6 +148,7 @@ export async function executeAction(proposal, userMessage = '') {
       }
 
       const taskData = {
+        userId,
         title: title.trim().slice(0, 200),
         description: parameters.taskDescription ? String(parameters.taskDescription).trim() : '',
         priority: ['low', 'medium', 'high'].includes(parameters.taskPriority) ? parameters.taskPriority : 'medium',
@@ -165,7 +172,7 @@ export async function executeAction(proposal, userMessage = '') {
     }
 
     case 'list_tasks': {
-      const filter = {};
+      const filter = { userId };
       const statusParam = parameters.filterStatus;
       if (statusParam && ['pending', 'completed'].includes(statusParam.toLowerCase())) {
         filter.status = statusParam.toLowerCase();
@@ -179,7 +186,7 @@ export async function executeAction(proposal, userMessage = '') {
       }
 
       if (parameters.searchQuery && parameters.searchQuery.trim()) {
-        filter.title = { $regex: parameters.searchQuery.trim(), $options: 'i' };
+        filter.title = { $regex: escapeRegex(parameters.searchQuery.trim()), $options: 'i' };
       }
 
       const tasks = await Task.find(filter).sort({ priority: -1, createdAt: -1 }).limit(10);
@@ -214,16 +221,18 @@ export async function executeAction(proposal, userMessage = '') {
         };
       }
 
-      // Try finding pending task first
+      // Try finding pending task owned by THIS user first
       let task = await Task.findOne({
-        title: { $regex: query.trim(), $options: 'i' },
+        userId,
+        title: { $regex: escapeRegex(query.trim()), $options: 'i' },
         status: 'pending',
       }).sort({ createdAt: -1 });
 
       if (!task) {
-        // Fallback to any task matching
+        // Fallback to any task owned by THIS user matching
         task = await Task.findOne({
-          title: { $regex: query.trim(), $options: 'i' },
+          userId,
+          title: { $regex: escapeRegex(query.trim()), $options: 'i' },
         });
       }
 
@@ -287,6 +296,7 @@ export async function executeAction(proposal, userMessage = '') {
         : 'Other';
 
       const expenseData = {
+        userId,
         title: title.trim(),
         amount: Math.round(amount * 100) / 100,
         category,
@@ -313,13 +323,13 @@ export async function executeAction(proposal, userMessage = '') {
     }
 
     case 'list_expenses': {
-      const filter = {};
+      const filter = { userId };
       if (parameters.filterCategory && parameters.filterCategory.toLowerCase() !== 'all') {
         filter.category = parameters.filterCategory.trim();
       }
 
       if (parameters.searchQuery && parameters.searchQuery.trim()) {
-        filter.title = { $regex: parameters.searchQuery.trim(), $options: 'i' };
+        filter.title = { $regex: escapeRegex(parameters.searchQuery.trim()), $options: 'i' };
       }
 
       const expenses = await Expense.find(filter).sort({ date: -1 }).limit(10);
@@ -340,7 +350,7 @@ export async function executeAction(proposal, userMessage = '') {
     }
 
     case 'get_expense_summary': {
-      const filter = {};
+      const filter = { userId };
       if (parameters.startDate || parameters.endDate) {
         filter.date = {};
         if (parameters.startDate) {
@@ -356,7 +366,7 @@ export async function executeAction(proposal, userMessage = '') {
         }
       }
 
-      const matchStage = Object.keys(filter).length > 0 ? [{ $match: filter }] : [];
+      const matchStage = [{ $match: filter }];
 
       const totals = await Expense.aggregate([
         ...matchStage,
@@ -471,6 +481,7 @@ export async function executeAction(proposal, userMessage = '') {
       }
 
       const reminder = await Reminder.create({
+        userId,
         title: title.trim(),
         dateTime: reminderDate,
         category: parameters.reminderCategory ? String(parameters.reminderCategory).trim() : 'Personal',
@@ -490,7 +501,7 @@ export async function executeAction(proposal, userMessage = '') {
     }
 
     case 'list_reminders': {
-      const filter = {};
+      const filter = { userId };
       const status = parameters.filterStatus;
       if (status && ['upcoming', 'completed'].includes(status.toLowerCase())) {
         filter.status = status.toLowerCase();
@@ -530,7 +541,8 @@ export async function executeAction(proposal, userMessage = '') {
       }
 
       const reminder = await Reminder.findOne({
-        title: { $regex: query.trim(), $options: 'i' },
+        userId,
+        title: { $regex: escapeRegex(query.trim()), $options: 'i' },
         status: 'upcoming',
       }).sort({ dateTime: 1 });
 
@@ -575,7 +587,15 @@ export async function executeAction(proposal, userMessage = '') {
  * @param {string} params.targetId - MongoDB ObjectId of target
  * @param {boolean} params.confirmed - User confirmation
  */
-export async function executeConfirmedAction({ action, targetId, confirmed }) {
+export async function executeConfirmedAction({ action, targetId, confirmed, userId }) {
+  if (!userId || typeof userId !== 'string' || !userId.trim()) {
+    return {
+      success: false,
+      message: 'Authentication required.',
+      statusCode: 401,
+    };
+  }
+
   if (action !== 'delete_task') {
     return {
       success: false,
@@ -601,7 +621,7 @@ export async function executeConfirmedAction({ action, targetId, confirmed }) {
     };
   }
 
-  const deleted = await Task.findByIdAndDelete(targetId);
+  const deleted = await Task.findOneAndDelete({ _id: targetId, userId });
   if (!deleted) {
     return {
       success: false,

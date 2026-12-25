@@ -1,20 +1,24 @@
 import Expense from '../models/Expense.js';
 import { sendSuccess, sendError } from '../utils/response.js';
+import { escapeRegex } from '../utils/escape-regex.js';
 
 /**
- * List all expenses with category, search, and date-range filtering.
+ * List all expenses belonging to the authenticated user.
  */
 export async function getExpenses(req, res, next) {
   try {
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
     const { category, search, startDate, endDate } = req.query;
-    const filter = {};
+    const filter = { userId };
 
     if (category && category.trim() && category.toLowerCase() !== 'all') {
-      filter.category = category.trim();
+      filter.category = String(category).trim();
     }
 
     if (search && search.trim()) {
-      filter.title = { $regex: search.trim(), $options: 'i' };
+      filter.title = { $regex: escapeRegex(search.trim()), $options: 'i' };
     }
 
     if (startDate || endDate) {
@@ -46,7 +50,11 @@ export async function getExpenses(req, res, next) {
  */
 export async function getExpenseSummary(req, res, next) {
   try {
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
     const summaryAggregation = await Expense.aggregate([
+      { $match: { userId } },
       {
         $group: {
           _id: null,
@@ -58,6 +66,7 @@ export async function getExpenseSummary(req, res, next) {
     ]);
 
     const categoryAggregation = await Expense.aggregate([
+      { $match: { userId } },
       {
         $group: {
           _id: '$category',
@@ -102,7 +111,10 @@ export async function getExpenseSummary(req, res, next) {
  */
 export async function getExpenseById(req, res, next) {
   try {
-    const expense = await Expense.findById(req.params.id);
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
+    const expense = await Expense.findOne({ _id: req.params.id, userId });
     if (!expense) {
       return sendError(res, 'Expense not found', 404, 'NOT_FOUND');
     }
@@ -117,6 +129,9 @@ export async function getExpenseById(req, res, next) {
  */
 export async function createExpense(req, res, next) {
   try {
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
     const { title, amount, category, date, description } = req.body;
 
     if (!title || typeof title !== 'string' || !title.trim()) {
@@ -133,6 +148,7 @@ export async function createExpense(req, res, next) {
     }
 
     const expenseData = {
+      userId,
       title: title.trim(),
       amount: Math.round(numericAmount * 100) / 100,
       category: category.trim(),
@@ -162,6 +178,9 @@ export async function createExpense(req, res, next) {
  */
 export async function updateExpense(req, res, next) {
   try {
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
     const { title, amount, category, date, description } = req.body;
     const updateData = {};
 
@@ -199,10 +218,14 @@ export async function updateExpense(req, res, next) {
       updateData.description = String(description).trim();
     }
 
-    const expense = await Expense.findByIdAndUpdate(req.params.id, updateData, {
-      returnDocument: 'after',
-      runValidators: true,
-    });
+    const expense = await Expense.findOneAndUpdate(
+      { _id: req.params.id, userId },
+      { $set: updateData },
+      {
+        returnDocument: 'after',
+        runValidators: true,
+      }
+    );
 
     if (!expense) {
       return sendError(res, 'Expense not found', 404, 'NOT_FOUND');
@@ -219,7 +242,10 @@ export async function updateExpense(req, res, next) {
  */
 export async function deleteExpense(req, res, next) {
   try {
-    const expense = await Expense.findByIdAndDelete(req.params.id);
+    const userId = req.userId;
+    if (!userId) return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+
+    const expense = await Expense.findOneAndDelete({ _id: req.params.id, userId });
     if (!expense) {
       return sendError(res, 'Expense not found', 404, 'NOT_FOUND');
     }

@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 
 const reminderSchema = new mongoose.Schema(
   {
+    userId: {
+      type: String,
+      required: [true, 'Owner userId is required'],
+      immutable: true,
+      index: true,
+    },
     title: {
       type: String,
       required: [true, 'Reminder title is required'],
@@ -45,8 +51,8 @@ reminderSchema.virtual('completed').get(function () {
   return this.status === 'completed';
 });
 
-// Indexes for query filters
-reminderSchema.index({ status: 1, dateTime: 1 });
+// Indexes for per-user query filters
+reminderSchema.index({ userId: 1, status: 1, dateTime: 1 });
 
 const Reminder = mongoose.model('Reminder', reminderSchema);
 

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useUser } from '@clerk/clerk-react';
 import {
   Sparkles,
   CheckSquare,
@@ -26,7 +27,13 @@ import { tasksAPI, expensesAPI, remindersAPI } from '../services/api.js';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
+  const { user } = useUser();
   const greeting = getGreeting();
+  const firstName =
+    user?.firstName ||
+    user?.fullName?.split(' ')[0] ||
+    user?.primaryEmailAddress?.emailAddress?.split('@')[0] ||
+    'there';
 
   const [tasks, setTasks] = useState([]);
   const [expenseSummary, setExpenseSummary] = useState({
@@ -154,7 +161,7 @@ export default function DashboardPage() {
               <span>Voice-Activated LifeOS</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              {greeting}, <span className="text-[#66FCF1]">Alex</span>
+              {greeting}, <span className="text-[#66FCF1]">{firstName}</span>
             </h1>
             <p className="text-sm sm:text-base text-[#C5C6C7] max-w-xl">
               "Your life, one conversation away." Say what you need to do, spend, or remember — LifeOS handles the rest.

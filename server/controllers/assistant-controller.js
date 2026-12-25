@@ -8,15 +8,15 @@ import { parseDateTime, formatDateTimeKolkata, extractReminderTitle } from '../u
 const pendingActionCache = new Map();
 const PENDING_TTL_MS = 10 * 60 * 1000;
 
-function getClientKey(req) {
-  return req.ip || req.headers['x-forwarded-for'] || 'default_user';
+function getUserCacheKey(userId) {
+  return `user:${userId}`;
 }
 
-function getActivePendingAction(req, clientPendingAction) {
+function getActivePendingAction(userId, clientPendingAction) {
   if (clientPendingAction && typeof clientPendingAction === 'object' && clientPendingAction.intent) {
     return clientPendingAction;
   }
-  const key = getClientKey(req);
+  const key = getUserCacheKey(userId);
   const cached = pendingActionCache.get(key);
   if (cached && Date.now() - cached.timestamp < PENDING_TTL_MS) {
     return cached.action;
@@ -24,8 +24,8 @@ function getActivePendingAction(req, clientPendingAction) {
   return null;
 }
 
-function savePendingAction(req, action) {
-  const key = getClientKey(req);
+function savePendingAction(userId, action) {
+  const key = getUserCacheKey(userId);
   if (!action) {
     pendingActionCache.delete(key);
   } else {
@@ -40,6 +40,11 @@ function savePendingAction(req, action) {
 export async function handleAssistantMessage(req, res, next) {
   const reqStart = performance.now();
   try {
+    const userId = req.userId;
+    if (!userId) {
+      return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+    }
+
     const { message, pendingAction: clientPendingAction } = req.body;
 
     if (!message || typeof message !== 'string' || !message.trim()) {
@@ -47,13 +52,13 @@ export async function handleAssistantMessage(req, res, next) {
     }
 
     const trimmedMsg = message.trim();
-    const activePending = getActivePendingAction(req, clientPendingAction);
+    const activePending = getActivePendingAction(userId, clientPendingAction);
 
     // -------------------------------------------------------------------------
     // 1. Check for cancellation of pending clarification
     // -------------------------------------------------------------------------
     if (activePending && /^(?:cancel|never\s*mind|stop|forget\s*it|abort|no\s*thanks|don't|dont)\b/i.test(trimmedMsg)) {
-      savePendingAction(req, null);
+      savePendingAction(userId, null);
       const totalMs = Math.round(performance.now() - reqStart);
       return sendSuccess(res, 'Action cancelled', {
         intent: activePending.intent,
@@ -76,6 +81,7 @@ export async function handleAssistantMessage(req, res, next) {
           const dbStart = performance.now();
           const title = activePending.parameters?.reminderTitle || extractReminderTitle(trimmedMsg) || 'Reminder';
           const reminder = await Reminder.create({
+            userId,
             title: title.trim(),
             dateTime: dt.dateObj,
             category: activePending.parameters?.reminderCategory || 'Personal',
@@ -84,7 +90,7 @@ export async function handleAssistantMessage(req, res, next) {
           const dbMs = Math.round(performance.now() - dbStart);
           const totalMs = Math.round(performance.now() - reqStart);
 
-          savePendingAction(req, null);
+          savePendingAction(userId, null);
           const formatted = formatDateTimeKolkata(dt.dateObj);
           const reply = `I've scheduled a reminder for "${reminder.title}" on ${formatted}.`;
           console.log(`[Perf] Follow-up Reminder: Total: ${totalMs}ms | Gemini: 0ms | DB: ${dbMs}ms`);
@@ -107,7 +113,7 @@ export async function handleAssistantMessage(req, res, next) {
             },
             missingFields: ['time'],
           };
-          savePendingAction(req, updatedPending);
+          savePendingAction(userId, updatedPending);
           const title = updatedPending.parameters?.reminderTitle || 'this';
           const reply = `What time would you like to be reminded to ${title}?`;
           const totalMs = Math.round(performance.now() - reqStart);
@@ -166,7 +172,7 @@ export async function handleAssistantMessage(req, res, next) {
     // 4. Execute action with Mongoose models
     // -------------------------------------------------------------------------
     const dbStart = performance.now();
-    const actionResult = await executeAction(proposal, trimmedMsg);
+    const actionResult = await executeAction(proposal, trimmedMsg, userId);
     const dbMs = Math.round(performance.now() - dbStart);
     const totalMs = Math.round(performance.now() - reqStart);
 
@@ -180,7 +186,7 @@ export async function handleAssistantMessage(req, res, next) {
         intent: actionResult.intent,
         parameters: proposal.parameters || {},
       };
-      savePendingAction(req, pending);
+      savePendingAction(userId, pending);
 
       return sendSuccess(
         res,
@@ -198,7 +204,7 @@ export async function handleAssistantMessage(req, res, next) {
     }
 
     // Action succeeded or does not need clarification -> clear pending state
-    savePendingAction(req, null);
+    savePendingAction(userId, null);
 
     if (actionResult.requiresConfirmation) {
       return sendSuccess(
@@ -243,6 +249,11 @@ export async function handleAssistantMessage(req, res, next) {
  */
 export async function handleAssistantConfirm(req, res, next) {
   try {
+    const userId = req.userId;
+    if (!userId) {
+      return sendError(res, 'Authentication required', 401, 'UNAUTHORIZED');
+    }
+
     const { action, targetId, confirmed } = req.body;
 
     if (!action || typeof action !== 'string') {
@@ -253,7 +264,7 @@ export async function handleAssistantConfirm(req, res, next) {
       return sendError(res, 'Confirmation flag must be a boolean (true/false)', 400, 'VALIDATION_ERROR');
     }
 
-    const result = await executeConfirmedAction({ action, targetId, confirmed });
+    const result = await executeConfirmedAction({ action, targetId, confirmed, userId });
     if (!result.success) {
       return sendError(res, result.message, result.statusCode || 400, 'CONFIRMATION_ERROR');
     }
