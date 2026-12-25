@@ -493,14 +493,14 @@ export default function AssistantPage() {
     <div className="space-y-6 max-w-4xl mx-auto">
       {/* Error notice */}
       {errorNotice && (
-        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm animate-fadeIn">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-red-950/35 border border-red-500/30 text-red-300 text-sm animate-fadeIn">
           <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+            <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
             <p>{errorNotice}</p>
           </div>
           <button
             onClick={() => setErrorNotice(null)}
-            className="text-xs text-amber-400 hover:text-white"
+            className="text-xs text-red-300 hover:text-white"
           >
             Dismiss
           </button>
@@ -519,7 +519,7 @@ export default function AssistantPage() {
 
       {/* Suggested Example Commands */}
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase text-gray-400 tracking-wider">
+        <p className="text-xs font-semibold uppercase text-[#C5C6C7]/75 tracking-wider">
           Suggested Voice Commands:
         </p>
         <div className="flex flex-wrap gap-2">
@@ -527,9 +527,9 @@ export default function AssistantPage() {
             <button
               key={cmd}
               onClick={() => handleExampleClick(cmd)}
-              className="px-3.5 py-1.5 rounded-xl bg-dark-800/60 hover:bg-dark-700/80 border border-dark-700/50 hover:border-accent-500/40 text-xs text-gray-300 hover:text-white transition-all text-left flex items-center gap-2"
+              className="px-3.5 py-1.5 rounded-xl bg-[#1F2833]/55 hover:bg-[#1F2833] border border-[var(--border)] hover:border-[#45A29E]/65 text-xs text-[#C5C6C7] hover:text-white transition-all duration-200 text-left flex items-center gap-2"
             >
-              <Sparkles className="w-3 h-3 text-accent-400 shrink-0" />
+              <Sparkles className="w-3 h-3 text-[#66FCF1] shrink-0" />
               <span>{cmd}</span>
             </button>
           ))}
@@ -544,7 +544,7 @@ export default function AssistantPage() {
             {micState === 'speaking' && (
               <button
                 onClick={handleStopSpeaking}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/30 text-xs font-medium transition-colors border border-red-500/30"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-950/40 text-red-300 hover:bg-red-500/20 text-xs font-medium transition-colors duration-200 border border-red-500/30"
               >
                 <VolumeX className="w-3.5 h-3.5" />
                 <span>Stop Speaking</span>
@@ -553,7 +553,7 @@ export default function AssistantPage() {
             <button
               onClick={handleClearHistory}
               title="Clear conversation history"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-dark-800 hover:bg-dark-700 text-xs text-gray-400 hover:text-red-400 border border-dark-700/50 transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0B0C10]/65 hover:bg-[#1F2833] text-xs text-[#C5C6C7] hover:text-red-400 border border-[var(--border)] transition-colors duration-200"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Clear History</span>
@@ -579,25 +579,25 @@ export default function AssistantPage() {
 
         {/* 1.5s Voice Review & Countdown Pill */}
         {voiceDraft && (
-          <div className="mt-4 p-3.5 rounded-2xl bg-dark-800/90 border border-accent-500/40 shadow-xl shadow-accent-500/10 animate-fadeIn">
+          <div className="mt-4 p-3.5 rounded-2xl bg-[#0B0C10]/85 border border-[#45A29E]/55 shadow-[0_0_24px_rgba(102,252,241,0.12)] animate-fadeIn">
             <div className="flex items-center justify-between gap-3 mb-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-accent-300">
-                <Mic className="w-4 h-4 animate-pulse text-accent-400" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#66FCF1]">
+                <Mic className="w-4 h-4 animate-pulse" />
                 <span>Heard voice input:</span>
               </div>
-              <span className="text-xs font-mono font-medium text-gray-400 bg-dark-900 px-2 py-0.5 rounded-full border border-dark-700">
+              <span className="text-xs font-mono font-medium text-[#C5C6C7] bg-[#1F2833] px-2 py-0.5 rounded-full border border-[var(--border)]">
                 Sending in {Math.max(0, voiceDraft.countdown).toFixed(1)}s
               </span>
             </div>
 
-            <p className="text-sm text-gray-100 font-medium bg-dark-900/60 p-2.5 rounded-xl border border-dark-700/60 italic mb-3">
+            <p className="text-sm text-white font-medium bg-[#1F2833]/55 p-2.5 rounded-xl border border-[var(--border)] italic mb-3">
               "{voiceDraft.text}"
             </p>
 
             {/* Countdown progress bar */}
-            <div className="w-full bg-dark-700 h-1 rounded-full overflow-hidden mb-3">
+            <div className="w-full bg-[#1F2833] h-1 rounded-full overflow-hidden mb-3">
               <div
-                className="bg-gradient-to-r from-accent-500 to-indigo-400 h-full transition-all duration-100 ease-linear"
+                className="bg-gradient-to-r from-[#45A29E] to-[#66FCF1] h-full transition-all duration-100 ease-linear"
                 style={{ width: `${Math.min(100, (voiceDraft.countdown / 1.5) * 100)}%` }}
               />
             </div>
@@ -607,7 +607,7 @@ export default function AssistantPage() {
               <button
                 type="button"
                 onClick={handleCancelVoice}
-                className="px-3 py-1.5 rounded-lg bg-dark-700 hover:bg-dark-600 text-xs font-medium text-gray-300 transition-colors flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg bg-[#1F2833] hover:bg-[#2a3441] border border-[var(--border)] text-xs font-medium text-[#C5C6C7] transition-colors flex items-center gap-1.5"
               >
                 <X className="w-3.5 h-3.5 text-red-400" />
                 <span>Cancel</span>
@@ -615,15 +615,15 @@ export default function AssistantPage() {
               <button
                 type="button"
                 onClick={handleEditVoice}
-                className="px-3 py-1.5 rounded-lg bg-dark-700 hover:bg-dark-600 text-xs font-medium text-gray-300 transition-colors flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg bg-[#1F2833] hover:bg-[#2a3441] border border-[var(--border)] text-xs font-medium text-[#C5C6C7] transition-colors flex items-center gap-1.5"
               >
-                <Edit2 className="w-3.5 h-3.5 text-amber-400" />
+                <Edit2 className="w-3.5 h-3.5 text-[#66FCF1]" />
                 <span>Edit</span>
               </button>
               <button
                 type="button"
                 onClick={handleSendVoiceNow}
-                className="px-3.5 py-1.5 rounded-lg bg-accent-600 hover:bg-accent-500 text-xs font-medium text-white shadow-md shadow-accent-600/20 transition-colors flex items-center gap-1.5"
+                className="px-3.5 py-1.5 rounded-lg bg-[#66FCF1] hover:bg-[#7cfdf4] text-xs font-semibold text-[#0B0C10] shadow-[0_0_16px_rgba(102,252,241,0.22)] transition-all duration-200 flex items-center gap-1.5"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Send Now</span>
@@ -634,14 +634,14 @@ export default function AssistantPage() {
 
         {/* Bottom Error Notice (if error occurs while scrolled to bottom) */}
         {errorNotice && (
-          <div className="mt-3 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs animate-fadeIn">
+          <div className="mt-3 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-red-950/35 border border-red-500/30 text-red-300 text-xs animate-fadeIn">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
               <p>{errorNotice}</p>
             </div>
             <button
               onClick={() => setErrorNotice(null)}
-              className="text-xs text-amber-400 hover:text-white"
+              className="text-xs text-red-300 hover:text-white"
             >
               Dismiss
             </button>
@@ -649,12 +649,12 @@ export default function AssistantPage() {
         )}
 
         {/* Text & Voice Input Bar */}
-        <form onSubmit={handleTextSubmit} className="mt-4 pt-4 border-t border-dark-700/50 flex flex-col sm:flex-row gap-2">
+        <form onSubmit={handleTextSubmit} className="mt-4 pt-4 border-t border-[var(--border)] flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1 min-w-0">
             <input
               ref={inputRef}
               type="text"
-              className="w-full px-4 py-2.5 bg-dark-700/50 border border-dark-600 rounded-xl text-gray-100 placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500"
+              className="w-full px-4 py-2.5 input-surface rounded-xl text-sm"
               placeholder="Type a command or query (e.g., 'Add a task to review docs')..."
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
@@ -668,10 +668,10 @@ export default function AssistantPage() {
               type="button"
               onClick={handleToggleMic}
               disabled={isSubmitting || micState === 'processing'}
-              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-dark-900 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex-1 sm:flex-none ${
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#66FCF1]/40 focus:ring-offset-2 focus:ring-offset-[#0B0C10] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex-1 sm:flex-none ${
                 micState === 'listening'
-                  ? 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white shadow-lg shadow-red-500/30 border border-red-400/40 animate-pulse'
-                  : 'bg-gradient-to-r from-accent-600 via-indigo-600 to-violet-600 hover:from-accent-500 hover:via-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-600/25 border border-indigo-400/30'
+                  ? 'bg-rose-500 hover:bg-rose-400 text-white shadow-[0_0_24px_rgba(244,63,94,0.35)] border border-rose-300/40 animate-pulse'
+                  : 'bg-[#66FCF1] hover:bg-[#7cfdf4] text-[#0B0C10] shadow-[0_0_20px_rgba(102,252,241,0.22)]'
               }`}
               title={
                 micState === 'listening'
@@ -684,7 +684,7 @@ export default function AssistantPage() {
               {micState === 'listening' ? (
                 <>
                   <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-300 opacity-75"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-200 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
                   </span>
                   <Mic className="w-4 h-4 text-white animate-pulse" />
@@ -692,7 +692,7 @@ export default function AssistantPage() {
                 </>
               ) : (
                 <>
-                  <Mic className="w-4 h-4 text-indigo-200" />
+                  <Mic className="w-4 h-4 text-[#0B0C10]" />
                   <span>Talk to AI</span>
                 </>
               )}
@@ -701,12 +701,12 @@ export default function AssistantPage() {
             {/* Send typed message button */}
             <Button
               type="submit"
-              variant="primary"
+              variant="secondary"
               size="md"
               disabled={isSubmitting || !inputValue.trim()}
               className="flex-1 sm:flex-none px-4 py-2.5"
             >
-              <Send className="w-4 h-4 mr-1" />
+              <Send className="w-4 h-4 text-[#66FCF1]" />
               {isSubmitting ? 'Sending...' : 'Send'}
             </Button>
           </div>

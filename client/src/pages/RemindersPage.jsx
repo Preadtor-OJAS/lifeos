@@ -94,40 +94,52 @@ export default function RemindersPage() {
       </PageHeader>
 
       {error && (
-        <div className="flex items-center gap-2 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-sm">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-red-950/35 border border-red-500/30 text-red-300 text-sm">
+          <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
           <p>{error}</p>
         </div>
       )}
 
       {/* Tabs Switcher */}
-      <div className="flex items-center gap-2 border-b border-dark-800 pb-3">
+      <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3">
         <button
           onClick={() => setActiveTab('upcoming')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
             activeTab === 'upcoming'
-              ? 'bg-accent-500/15 text-accent-400 border border-accent-500/30'
-              : 'text-gray-400 hover:text-gray-200 hover:bg-dark-800/50'
+              ? 'bg-[#66FCF1] text-[#0B0C10] font-semibold shadow-[0_0_16px_rgba(102,252,241,0.18)]'
+              : 'text-[#C5C6C7] hover:text-white hover:bg-[#1F2833]/70'
           }`}
         >
           <Clock className="w-4 h-4" />
           <span>Upcoming</span>
-          <span className="px-2 py-0.5 rounded-full text-xs bg-dark-700 text-gray-300">
+          <span
+            className={`px-2 py-0.5 rounded-full text-xs ${
+              activeTab === 'upcoming'
+                ? 'bg-[#0B0C10]/15 text-[#0B0C10]'
+                : 'bg-[#1F2833] text-[#C5C6C7]'
+            }`}
+          >
             {upcomingCount}
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('completed')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
             activeTab === 'completed'
-              ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-              : 'text-gray-400 hover:text-gray-200 hover:bg-dark-800/50'
+              ? 'bg-[#66FCF1] text-[#0B0C10] font-semibold shadow-[0_0_16px_rgba(102,252,241,0.18)]'
+              : 'text-[#C5C6C7] hover:text-white hover:bg-[#1F2833]/70'
           }`}
         >
           <CheckCircle2 className="w-4 h-4" />
           <span>Completed</span>
-          <span className="px-2 py-0.5 rounded-full text-xs bg-dark-700 text-gray-300">
+          <span
+            className={`px-2 py-0.5 rounded-full text-xs ${
+              activeTab === 'completed'
+                ? 'bg-[#0B0C10]/15 text-[#0B0C10]'
+                : 'bg-[#1F2833] text-[#C5C6C7]'
+            }`}
+          >
             {completedCount}
           </span>
         </button>
@@ -136,7 +148,7 @@ export default function RemindersPage() {
       {/* Content Area */}
       {loading ? (
         <div className="flex items-center justify-center p-12">
-          <Loader2 className="w-8 h-8 animate-spin text-accent-400" />
+          <Loader2 className="w-8 h-8 animate-spin text-[#66FCF1]" />
         </div>
       ) : displayedReminders.length === 0 ? (
         <EmptyState
@@ -149,7 +161,7 @@ export default function RemindersPage() {
           }
         >
           {activeTab === 'upcoming' && (
-            <Button size="sm" onClick={() => setIsModalOpen(true)}>
+            <Button variant="secondary" size="sm" onClick={() => setIsModalOpen(true)}>
               Schedule Reminder
             </Button>
           )}

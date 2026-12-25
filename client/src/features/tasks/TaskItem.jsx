@@ -13,18 +13,18 @@ export default function TaskItem({ task, onToggleComplete, onEdit, onDelete }) {
     <div
       className={`group flex items-start justify-between p-4 rounded-xl border transition-all duration-200 ${
         task.completed
-          ? 'bg-dark-900/40 border-dark-800/60 opacity-60'
-          : 'bg-dark-800/40 hover:bg-dark-800/80 border-dark-700/50 hover:border-dark-600'
+          ? 'bg-[#0B0C10]/45 border-[var(--border)] opacity-60'
+          : 'bg-[#1F2833]/45 hover:bg-[#1F2833]/75 border-[var(--border)] hover:border-[#45A29E]/45'
       }`}
     >
       <div className="flex items-start gap-3.5 flex-1 min-w-0">
         {/* Completion checkbox */}
         <button
           onClick={() => onToggleComplete(task.id)}
-          className={`w-5 h-5 mt-0.5 rounded-lg border flex items-center justify-center transition-colors shrink-0 ${
+          className={`w-5 h-5 mt-0.5 rounded-lg border flex items-center justify-center transition-colors duration-200 shrink-0 ${
             task.completed
-              ? 'bg-accent-500 border-accent-500 text-white'
-              : 'border-dark-500 hover:border-accent-400 bg-dark-700/50'
+              ? 'bg-[#66FCF1] border-[#66FCF1] text-[#0B0C10]'
+              : 'border-[#45A29E]/60 hover:border-[#66FCF1] bg-[#0B0C10]/60'
           }`}
           aria-label={task.completed ? 'Mark incomplete' : 'Mark complete'}
         >
@@ -35,14 +35,14 @@ export default function TaskItem({ task, onToggleComplete, onEdit, onDelete }) {
         <div className="flex-1 min-w-0 pr-2">
           <p
             className={`text-sm font-medium tracking-tight truncate ${
-              task.completed ? 'line-through text-gray-500' : 'text-gray-100'
+              task.completed ? 'line-through text-[#C5C6C7]/50' : 'text-white'
             }`}
           >
             {task.title}
           </p>
 
           {task.description && (
-            <p className="text-xs text-gray-400 mt-0.5 line-clamp-1">
+            <p className="text-xs text-[#C5C6C7]/75 mt-0.5 line-clamp-1">
               {task.description}
             </p>
           )}
@@ -53,14 +53,14 @@ export default function TaskItem({ task, onToggleComplete, onEdit, onDelete }) {
             </Badge>
 
             {task.category && (
-              <span className="text-[11px] text-gray-400 bg-dark-700/40 px-2 py-0.5 rounded-md border border-dark-600/30">
+              <span className="text-[11px] text-[#C5C6C7] bg-[#0B0C10]/60 px-2 py-0.5 rounded-md border border-[var(--border)]">
                 {task.category}
               </span>
             )}
 
             {task.dueDate && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-gray-400">
-                <Calendar className="w-3 h-3 text-gray-400" />
+              <span className="inline-flex items-center gap-1 text-[11px] text-[#C5C6C7]/75">
+                <Calendar className="w-3 h-3 text-[#45A29E]" />
                 {formatRelativeDate(task.dueDate)}
               </span>
             )}
@@ -73,7 +73,7 @@ export default function TaskItem({ task, onToggleComplete, onEdit, onDelete }) {
         {onEdit && (
           <button
             onClick={() => onEdit(task)}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-dark-700 transition-colors"
+            className="p-1.5 rounded-lg text-[#C5C6C7] hover:text-[#66FCF1] hover:bg-[#0B0C10]/60 transition-colors duration-200"
             aria-label="Edit task"
           >
             <Edit3 className="w-3.5 h-3.5" />
@@ -82,7 +82,7 @@ export default function TaskItem({ task, onToggleComplete, onEdit, onDelete }) {
         {onDelete && (
           <button
             onClick={() => onDelete(task.id)}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-red-400 hover:bg-dark-700 transition-colors"
+            className="p-1.5 rounded-lg text-[#C5C6C7] hover:text-red-400 hover:bg-[#0B0C10]/60 transition-colors duration-200"
             aria-label="Delete task"
           >
             <Trash2 className="w-3.5 h-3.5" />

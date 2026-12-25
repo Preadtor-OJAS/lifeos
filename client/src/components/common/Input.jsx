@@ -11,12 +11,12 @@ export default function Input({
   return (
     <div className={`space-y-1.5 ${className}`}>
       {label && (
-        <label className="block text-sm font-medium text-gray-300">{label}</label>
+        <label className="block text-sm font-medium text-[#C5C6C7]">{label}</label>
       )}
       <input
         type={type}
-        className={`w-full px-4 py-2.5 bg-dark-700/50 border rounded-xl text-gray-100 placeholder-gray-500 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500 ${
-          error ? 'border-red-500/50' : 'border-dark-600'
+        className={`w-full px-4 py-2.5 bg-[#0B0C10]/70 border rounded-xl text-white placeholder-[#C5C6C7]/45 text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#66FCF1]/20 focus:border-[#66FCF1] ${
+          error ? 'border-red-500/50' : 'border-[rgba(197,198,199,0.16)]'
         }`}
         {...rest}
       />

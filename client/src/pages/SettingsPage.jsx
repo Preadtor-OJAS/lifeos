@@ -22,7 +22,7 @@ export default function SettingsPage() {
 
   const [voiceSettings, setVoiceSettings] = useState(getStoredVoiceSettings);
   const [availableVoices, setAvailableVoices] = useState([]);
-  const [accentTheme, setAccentTheme] = useState('indigo');
+  const [accentTheme, setAccentTheme] = useState('cyan');
   const [testSpeaking, setTestSpeaking] = useState(false);
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function SettingsPage() {
       {/* 1. Profile Presentation */}
       <Card title="User Profile">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-accent-600 to-indigo-400 flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-accent-500/20 shrink-0">
+          <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-[#45A29E] to-[#66FCF1] flex items-center justify-center text-[#0B0C10] text-2xl font-bold shadow-[0_0_24px_rgba(102,252,241,0.18)] shrink-0">
             AM
           </div>
           <div className="flex-1 space-y-3 w-full">
@@ -144,16 +144,16 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-dark-700/40 border border-dark-600/40">
+          <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#0B0C10]/60 border border-[var(--border)]">
             <div>
-              <p className="text-sm font-medium text-gray-200">Spoken Feedback</p>
-              <p className="text-xs text-gray-400">Read assistant responses aloud automatically using SpeechSynthesis</p>
+              <p className="text-sm font-medium text-white">Spoken Feedback</p>
+              <p className="text-xs text-[#C5C6C7]/75">Read assistant responses aloud automatically using SpeechSynthesis</p>
             </div>
             <input
               type="checkbox"
               checked={voiceSettings.autoSpeak}
               onChange={(e) => handleVoiceSettingChange('autoSpeak', e.target.checked)}
-              className="w-4 h-4 rounded text-accent-500 bg-dark-700 border-dark-600 focus:ring-accent-500 cursor-pointer"
+              className="w-4 h-4 rounded accent-[#66FCF1] bg-[#1F2833] border-[var(--border)] cursor-pointer"
             />
           </div>
         </div>
@@ -164,32 +164,37 @@ export default function SettingsPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-200">Color Palette</p>
-              <p className="text-xs text-gray-400">Current mode: Premium Dark Surface</p>
+              <p className="text-sm font-medium text-white">Color Palette</p>
+              <p className="text-xs text-[#C5C6C7]/75">Smoky Obsidian & Electric Cyan (#0B0C10 / #1F2833 / #66FCF1 / #45A29E)</p>
             </div>
-            <Badge variant="primary">Dark Mode Active</Badge>
+            <Badge variant="primary">Active Theme</Badge>
           </div>
 
           <div className="pt-2">
-            <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
-              Accent Color
+            <label className="block text-xs font-semibold text-[#C5C6C7]/75 uppercase tracking-wider mb-2">
+              Design System Tokens
             </label>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {[
-                { id: 'indigo', name: 'Indigo Accent', bg: 'bg-indigo-500' },
-                { id: 'emerald', name: 'Emerald Accent', bg: 'bg-emerald-500' },
-                { id: 'violet', name: 'Violet Accent', bg: 'bg-violet-500' },
+                { id: 'bg', name: 'Background #0B0C10', hex: '#0B0C10' },
+                { id: 'surface', name: 'Surface #1F2833', hex: '#1F2833' },
+                { id: 'text', name: 'Silver #C5C6C7', hex: '#C5C6C7' },
+                { id: 'cyan', name: 'Electric Cyan #66FCF1', hex: '#66FCF1' },
+                { id: 'muted-cyan', name: 'Muted Cyan #45A29E', hex: '#45A29E' },
               ].map((c) => (
                 <button
                   key={c.id}
                   onClick={() => setAccentTheme(c.id)}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs border transition-all ${
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs border transition-all duration-200 ${
                     accentTheme === c.id
-                      ? 'border-accent-400 bg-dark-700 text-white'
-                      : 'border-dark-700 bg-dark-800/40 text-gray-400'
+                      ? 'border-[#66FCF1] bg-[#1F2833] text-white shadow-[0_0_12px_rgba(102,252,241,0.12)]'
+                      : 'border-[var(--border)] bg-[#0B0C10]/60 text-[#C5C6C7]'
                   }`}
                 >
-                  <span className={`w-3 h-3 rounded-full ${c.bg}`} />
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border border-white/25 shrink-0"
+                    style={{ backgroundColor: c.hex }}
+                  />
                   <span>{c.name}</span>
                 </button>
               ))}
@@ -200,22 +205,22 @@ export default function SettingsPage() {
 
       {/* 4. Application Information */}
       <Card title="System Information">
-        <div className="space-y-3 text-xs text-gray-400">
-          <div className="flex items-center justify-between py-1.5 border-b border-dark-700/40">
+        <div className="space-y-3 text-xs text-[#C5C6C7]">
+          <div className="flex items-center justify-between py-1.5 border-b border-[var(--border)]">
             <span>Product Name</span>
-            <span className="font-semibold text-gray-200">LifeOS</span>
+            <span className="font-semibold text-white">LifeOS</span>
           </div>
-          <div className="flex items-center justify-between py-1.5 border-b border-dark-700/40">
+          <div className="flex items-center justify-between py-1.5 border-b border-[var(--border)]">
             <span>Version</span>
-            <span className="font-semibold text-gray-200">1.0.0-hackathon</span>
+            <span className="font-semibold text-white">1.0.0-hackathon</span>
           </div>
-          <div className="flex items-center justify-between py-1.5 border-b border-dark-700/40">
+          <div className="flex items-center justify-between py-1.5 border-b border-[var(--border)]">
             <span>Architecture</span>
-            <span className="font-semibold text-gray-200">React + Vite + Express + MongoDB Atlas</span>
+            <span className="font-semibold text-white">React + Vite + Express + MongoDB Atlas</span>
           </div>
           <div className="flex items-center justify-between py-1.5">
             <span>AI Engine</span>
-            <span className="font-semibold text-accent-400">Google Gemini API (@google/genai)</span>
+            <span className="font-semibold text-[#66FCF1]">Google Gemini API (@google/genai)</span>
           </div>
         </div>
       </Card>

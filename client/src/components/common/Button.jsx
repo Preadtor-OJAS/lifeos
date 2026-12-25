@@ -16,13 +16,13 @@ export default function Button({
   className = '',
   ...rest
 }) {
-  const base = 'inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-dark-900 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer';
+  const base = 'inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#66FCF1]/40 focus:ring-offset-2 focus:ring-offset-[#0B0C10] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer';
 
   const variants = {
-    primary: 'bg-accent-500 text-white hover:bg-accent-600 focus:ring-accent-500 shadow-lg shadow-accent-500/20',
-    secondary: 'bg-dark-700 text-gray-200 border border-dark-600 hover:bg-dark-600 focus:ring-dark-500',
-    danger: 'bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 focus:ring-red-500',
-    ghost: 'text-gray-400 hover:text-gray-200 hover:bg-dark-700/50 focus:ring-dark-500',
+    primary: 'bg-[#66FCF1] text-[#0B0C10] font-semibold hover:bg-[#7cfdf4] hover:shadow-[0_0_20px_rgba(102,252,241,0.28)]',
+    secondary: 'bg-transparent text-white border border-[#45A29E]/80 hover:border-[#66FCF1] hover:bg-[#66FCF1]/10 hover:shadow-[0_0_16px_rgba(102,252,241,0.14)]',
+    danger: 'bg-red-950/30 text-red-400 border border-red-500/30 hover:bg-red-500/15 hover:border-red-400/50',
+    ghost: 'text-[#C5C6C7] hover:text-white hover:bg-[#1F2833]/70',
   };
 
   const sizes = {

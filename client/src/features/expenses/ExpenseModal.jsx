@@ -77,7 +77,7 @@ export default function ExpenseModal({ isOpen, onClose, onSave }) {
           required
         />
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-dark-700/50">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border)]">
           <Button variant="secondary" type="button" onClick={onClose}>
             Cancel
           </Button>

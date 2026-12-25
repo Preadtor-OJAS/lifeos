@@ -118,8 +118,8 @@ export default function ExpensesPage() {
       </PageHeader>
 
       {error && (
-        <div className="flex items-center gap-2 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-sm">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-red-950/35 border border-red-500/30 text-red-300 text-sm">
+          <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
           <p>{error}</p>
         </div>
       )}
@@ -167,23 +167,23 @@ export default function ExpensesPage() {
 
         {/* Expense List and Search (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
-          <Card noPadding className="p-4">
+          <Card noPadding className="p-3.5 border-[#45A29E]/30">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#C5C6C7]/60" />
                 <input
                   type="text"
                   placeholder="Search expenses..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-dark-700/50 border border-dark-600 rounded-xl text-gray-100 placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500"
+                  className="w-full pl-10 pr-4 py-2 input-surface rounded-xl text-sm"
                 />
               </div>
 
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="px-3 py-2 bg-dark-700/50 border border-dark-600 rounded-xl text-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+                className="px-3.5 py-2 input-surface rounded-xl text-sm cursor-pointer"
               >
                 <option value="all">All Categories</option>
                 <option value="Food & Dining">Food & Dining</option>
@@ -217,7 +217,7 @@ export default function ExpensesPage() {
 
           {loading ? (
             <div className="flex items-center justify-center p-12">
-              <Loader2 className="w-8 h-8 animate-spin text-accent-400" />
+              <Loader2 className="w-8 h-8 animate-spin text-[#66FCF1]" />
             </div>
           ) : filteredExpenses.length === 0 ? (
             <EmptyState
@@ -229,7 +229,7 @@ export default function ExpensesPage() {
                   : 'Record expenses with voice: "I spent 450 rupees on dinner".'
               }
             >
-              <Button size="sm" onClick={() => setIsModalOpen(true)}>
+              <Button variant="secondary" size="sm" onClick={() => setIsModalOpen(true)}>
                 Add Expense
               </Button>
             </EmptyState>

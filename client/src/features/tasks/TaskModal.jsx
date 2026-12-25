@@ -61,10 +61,10 @@ export default function TaskModal({ isOpen, onClose, onSave, task = null }) {
         />
 
         <div className="space-y-1.5">
-          <label className="block text-sm font-medium text-gray-300">Description</label>
+          <label className="block text-sm font-medium text-[#C5C6C7]">Description</label>
           <textarea
             rows="3"
-            className="w-full px-4 py-2.5 bg-dark-700/50 border border-dark-600 rounded-xl text-gray-100 placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500"
+            className="w-full px-4 py-2.5 bg-[#0B0C10]/70 border border-[rgba(197,198,199,0.16)] rounded-xl text-white placeholder-[#C5C6C7]/45 text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#66FCF1]/20 focus:border-[#66FCF1]"
             placeholder="Add relevant notes, links or context..."
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -104,7 +104,7 @@ export default function TaskModal({ isOpen, onClose, onSave, task = null }) {
           onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
         />
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-dark-700/50">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border)]">
           <Button variant="secondary" type="button" onClick={onClose}>
             Cancel
           </Button>

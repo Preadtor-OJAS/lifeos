@@ -10,7 +10,7 @@ export default function MessageBubble({ message }) {
   return (
     <div className={`flex gap-3 ${isAssistant ? 'justify-start' : 'justify-end'} mb-4`}>
       {isAssistant && (
-        <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-accent-600 to-indigo-400 flex items-center justify-center text-white shrink-0 shadow-md shadow-accent-500/15">
+        <div className="w-8 h-8 rounded-xl bg-[#1F2833] border border-[#45A29E]/50 flex items-center justify-center text-[#66FCF1] shrink-0 shadow-[0_0_14px_rgba(102,252,241,0.12)]">
           <Sparkles className="w-4 h-4" />
         </div>
       )}
@@ -18,25 +18,25 @@ export default function MessageBubble({ message }) {
       <div
         className={`max-w-[85%] sm:max-w-[70%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
           isAssistant
-            ? 'bg-dark-800/80 border border-dark-700/60 text-gray-200'
-            : 'bg-accent-600 text-white shadow-md shadow-accent-600/20'
+            ? 'bg-[#0B0C10]/70 border border-[var(--border)] text-white'
+            : 'bg-[#66FCF1] text-[#0B0C10] font-medium shadow-[0_0_20px_rgba(102,252,241,0.15)]'
         }`}
       >
         <p className="whitespace-pre-wrap">{message.content}</p>
 
         {/* Confirmation Action Buttons for Destructive Intents */}
         {message.requiresConfirmation && !message.resolved && (
-          <div className="mt-3 pt-2.5 border-t border-dark-700/60 flex items-center gap-2">
+          <div className="mt-3 pt-2.5 border-t border-[var(--border)] flex items-center gap-2">
             <button
               onClick={() => message.onConfirm?.(message)}
-              className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-medium text-white shadow-md shadow-red-600/20 transition-colors flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-500 text-xs font-medium text-white transition-colors duration-200 flex items-center gap-1.5"
             >
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>Confirm Delete</span>
             </button>
             <button
               onClick={() => message.onCancel?.(message)}
-              className="px-3 py-1.5 rounded-lg bg-dark-700 hover:bg-dark-600 text-xs font-medium text-gray-300 transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-[#1F2833] hover:bg-[#2a3441] border border-[var(--border)] text-xs font-medium text-[#C5C6C7] transition-colors duration-200"
             >
               Cancel
             </button>
@@ -46,7 +46,7 @@ export default function MessageBubble({ message }) {
         <div className="flex items-center justify-end mt-1.5 gap-1.5">
           <span
             className={`text-[10px] ${
-              isAssistant ? 'text-gray-400' : 'text-accent-200'
+              isAssistant ? 'text-[#C5C6C7]/65' : 'text-[#0B0C10]/65 font-semibold'
             }`}
           >
             {message.timestamp ? formatTime(message.timestamp) : 'Just now'}
@@ -55,7 +55,7 @@ export default function MessageBubble({ message }) {
       </div>
 
       {!isAssistant && (
-        <div className="w-8 h-8 rounded-xl bg-dark-800 border border-dark-700 flex items-center justify-center text-gray-300 shrink-0">
+        <div className="w-8 h-8 rounded-xl bg-[#1F2833] border border-[var(--border)] flex items-center justify-center text-[#C5C6C7] shrink-0">
           <User className="w-4 h-4" />
         </div>
       )}

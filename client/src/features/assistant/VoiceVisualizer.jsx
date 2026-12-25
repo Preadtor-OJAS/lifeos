@@ -30,22 +30,22 @@ export default function VoiceVisualizer({
         {/* Pulsing ambient rings when listening */}
         {isListening && (
           <>
-            <div className="absolute w-36 h-36 rounded-full bg-red-500/20 animate-ping" />
-            <div className="absolute w-48 h-48 rounded-full bg-red-500/10 animate-pulse" />
+            <div className="absolute w-36 h-36 rounded-full bg-rose-500/20 animate-ping" />
+            <div className="absolute w-48 h-48 rounded-full bg-rose-500/10 animate-pulse" />
           </>
         )}
 
         {/* Pulsing ambient rings when speaking */}
         {isSpeaking && (
           <>
-            <div className="absolute w-36 h-36 rounded-full bg-emerald-500/20 animate-ping" />
-            <div className="absolute w-48 h-48 rounded-full bg-emerald-500/10 animate-pulse" />
+            <div className="absolute w-36 h-36 rounded-full bg-[#66FCF1]/20 animate-ping" />
+            <div className="absolute w-48 h-48 rounded-full bg-[#45A29E]/15 animate-pulse" />
           </>
         )}
 
         {/* Processing spinning ring */}
         {isProcessing && (
-          <div className="absolute w-36 h-36 rounded-full border-2 border-dashed border-accent-400 animate-spin" />
+          <div className="absolute w-36 h-36 rounded-full border-2 border-dashed border-[#66FCF1]/70 animate-spin" />
         )}
 
         <button
@@ -60,14 +60,14 @@ export default function VoiceVisualizer({
               ? 'Processing speech...'
               : 'Start voice input'
           }
-          className={`relative z-10 w-24 h-24 rounded-3xl flex items-center justify-center transition-all duration-300 shadow-2xl ${
+          className={`relative z-10 w-24 h-24 rounded-3xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
             isListening
-              ? 'bg-red-500 text-white shadow-red-500/40 scale-105 ring-4 ring-red-500/30'
+              ? 'bg-rose-500 text-white shadow-[0_0_32px_rgba(244,63,94,0.38)] scale-105 ring-2 ring-rose-400/50'
               : isProcessing
-              ? 'bg-accent-600 text-white shadow-accent-500/30 cursor-not-allowed'
+              ? 'bg-[#1F2833] text-[#66FCF1] border border-[#66FCF1]/50 shadow-[0_0_24px_rgba(102,252,241,0.16)] cursor-not-allowed'
               : isSpeaking
-              ? 'bg-emerald-600 text-white shadow-emerald-500/40 hover:scale-105 ring-4 ring-emerald-500/30'
-              : 'bg-gradient-to-tr from-accent-600 to-indigo-500 text-white hover:scale-105 shadow-accent-500/25 ring-4 ring-accent-500/20'
+              ? 'bg-[#66FCF1] text-[#0B0C10] shadow-[0_0_32px_rgba(102,252,241,0.32)] hover:scale-105 ring-2 ring-[#66FCF1]/40'
+              : 'bg-[#1F2833]/80 text-[#66FCF1] border border-[#45A29E]/70 hover:border-[#66FCF1] hover:bg-[#66FCF1]/10 hover:scale-105 shadow-[0_0_28px_rgba(102,252,241,0.14)]'
           }`}
         >
           {isProcessing ? (
@@ -85,25 +85,25 @@ export default function VoiceVisualizer({
       {/* State Label */}
       <div className="mb-4">
         <span
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase ${
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase ${
             isListening
-              ? 'bg-red-500/15 text-red-400 border border-red-500/30'
+              ? 'bg-rose-950/50 text-rose-300 border border-rose-500/40'
               : isProcessing
-              ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+              ? 'bg-[#1F2833]/90 text-[#66FCF1] border border-[#45A29E]/50'
               : isSpeaking
-              ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-              : 'bg-dark-800 text-gray-400 border border-dark-700'
+              ? 'bg-[#66FCF1]/15 text-[#66FCF1] border border-[#66FCF1]/40'
+              : 'bg-[#0B0C10]/80 text-[#C5C6C7] border border-[var(--border)]'
           }`}
         >
           <span
             className={`w-1.5 h-1.5 rounded-full ${
               isListening
-                ? 'bg-red-400 animate-ping'
+                ? 'bg-rose-400 animate-ping'
                 : isProcessing
-                ? 'bg-amber-400 animate-pulse'
+                ? 'bg-[#66FCF1] animate-pulse'
                 : isSpeaking
-                ? 'bg-emerald-400 animate-ping'
-                : 'bg-gray-500'
+                ? 'bg-[#66FCF1] animate-ping'
+                : 'bg-[#66FCF1]'
             }`}
           />
           {statusLabel ||
@@ -118,7 +118,7 @@ export default function VoiceVisualizer({
       </div>
 
       {/* Waveform Visualization */}
-      <div className="flex items-center justify-center gap-1 h-10 px-6 py-2 rounded-2xl bg-dark-800/40 border border-dark-700/30">
+      <div className="flex items-center justify-center gap-1.5 h-10 px-6 py-2 rounded-2xl bg-[#0B0C10]/70 border border-[var(--border)]">
         {[4, 8, 14, 22, 16, 26, 32, 18, 12, 28, 20, 10, 6].map((height, i) => (
           <span
             key={i}
@@ -134,12 +134,12 @@ export default function VoiceVisualizer({
             }}
             className={`w-1 rounded-full ${
               isListening
-                ? 'bg-red-400 animate-pulse'
+                ? 'bg-rose-400 animate-pulse'
                 : isSpeaking
-                ? 'bg-emerald-400 animate-pulse'
+                ? 'bg-[#66FCF1] animate-pulse'
                 : isProcessing
-                ? 'bg-amber-400 animate-bounce'
-                : 'bg-dark-600'
+                ? 'bg-[#45A29E] animate-bounce'
+                : 'bg-[#45A29E]/55'
             }`}
           />
         ))}

@@ -2,9 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --background: #0B0C10;
+  --surface: #1F2833;
+  --text-primary: #FFFFFF;
+  --text-secondary: #C5C6C7;
+  --accent-primary: #66FCF1;
+  --accent-secondary: #45A29E;
+  --border: rgba(197, 198, 199, 0.12);
+  --accent-glow: rgba(102, 252, 241, 0.12);
+  color-scheme: dark;
+}
+
 @layer base {
+  html,
   body {
-    @apply bg-dark-950 text-gray-100 antialiased;
+    background-color: var(--background);
+    color: var(--text-primary);
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 65% 45% at 75% -10%, rgba(31, 40, 51, 0.45) 0%, transparent 65%),
+      radial-gradient(ellipse 55% 40% at 10% 100%, rgba(69, 162, 158, 0.08) 0%, transparent 60%);
+    background-attachment: fixed;
+  }
+
+  select option {
+    background-color: #141920;
+    color: #FFFFFF;
   }
 
   ::-webkit-scrollbar {
@@ -12,21 +41,57 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-transparent;
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-dark-600 rounded-full;
+    background-color: rgba(197, 198, 199, 0.18);
+    border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-dark-500;
+    background-color: rgba(102, 252, 241, 0.45);
   }
 }
 
 @layer components {
   .glass-surface {
-    @apply bg-dark-800/60 backdrop-blur-sm border border-dark-700/50 rounded-2xl;
+    background-color: rgba(31, 40, 51, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
   }
   .glass-surface-light {
-    @apply bg-dark-800/40 backdrop-blur-sm border border-dark-700/30 rounded-xl;
+    background-color: rgba(31, 40, 51, 0.32);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
   }
+  .accent-glow {
+    box-shadow: 0 0 22px var(--accent-glow);
+  }
+  .input-surface {
+    background-color: rgba(11, 12, 16, 0.72);
+    border: 1px solid rgba(197, 198, 199, 0.16);
+    color: var(--text-primary);
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+  .input-surface::placeholder {
+    color: rgba(197, 198, 199, 0.48);
+  }
+  .input-surface:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+}
+
+/* Subtle atmospheric wave texture */
+@keyframes waveDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-1.5%, 1%, 0) scale(1.03); }
+}
+
+.animate-wave-drift {
+  animation: waveDrift 22s ease-in-out infinite;
 }

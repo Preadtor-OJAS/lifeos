@@ -10,10 +10,10 @@
  */
 export default function Card({ children, className = '', title, action, noPadding = false }) {
   return (
-    <div className={`bg-dark-800/60 backdrop-blur-sm border border-dark-700/50 rounded-2xl ${className}`}>
+    <div className={`bg-[#1F2833]/50 backdrop-blur-md border border-[var(--border)] rounded-2xl shadow-xl shadow-black/30 ${className}`}>
       {(title || action) && (
-        <div className="px-6 py-4 border-b border-dark-700/50 flex items-center justify-between">
-          {title && <h3 className="text-base font-semibold text-gray-100">{title}</h3>}
+        <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
+          {title && <h3 className="text-base font-semibold text-white tracking-tight">{title}</h3>}
           {action && <div>{action}</div>}
         </div>
       )}

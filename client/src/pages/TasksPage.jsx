@@ -137,23 +137,23 @@ export default function TasksPage() {
       </PageHeader>
 
       {error && (
-        <div className="flex items-center gap-2 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-sm">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-red-950/35 border border-red-500/30 text-red-300 text-sm">
+          <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
           <p>{error}</p>
         </div>
       )}
 
       {/* Filter / Search Bar */}
-      <Card noPadding className="p-4">
+      <Card noPadding className="p-3.5 border-[#45A29E]/30">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#C5C6C7]/60" />
             <input
               type="text"
               placeholder="Search tasks..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-dark-700/50 border border-dark-600 rounded-xl text-gray-100 placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50 focus:border-accent-500"
+              className="w-full pl-10 pr-4 py-2 input-surface rounded-xl text-sm"
             />
           </div>
 
@@ -161,7 +161,7 @@ export default function TasksPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 bg-dark-700/50 border border-dark-600 rounded-xl text-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="px-3.5 py-2 input-surface rounded-xl text-sm cursor-pointer"
             >
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
@@ -171,7 +171,7 @@ export default function TasksPage() {
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="px-3 py-2 bg-dark-700/50 border border-dark-600 rounded-xl text-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500/50"
+              className="px-3.5 py-2 input-surface rounded-xl text-sm cursor-pointer"
             >
               <option value="all">All Priorities</option>
               <option value="high">High</option>
@@ -185,7 +185,7 @@ export default function TasksPage() {
       {/* Task List */}
       {loading ? (
         <div className="flex items-center justify-center p-12">
-          <Loader2 className="w-8 h-8 animate-spin text-accent-400" />
+          <Loader2 className="w-8 h-8 animate-spin text-[#66FCF1]" />
         </div>
       ) : filteredTasks.length === 0 ? (
         <EmptyState
@@ -198,6 +198,7 @@ export default function TasksPage() {
           }
         >
           <Button
+            variant="secondary"
             size="sm"
             onClick={() => {
               setEditingTask(null);

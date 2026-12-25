@@ -2,13 +2,13 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { formatCurrency } from '../../utils/formatters.js';
 
 const COLORS = [
-  '#6366f1', // Indigo / Accent
-  '#10b981', // Emerald
-  '#f59e0b', // Amber
-  '#ec4899', // Pink
-  '#06b6d4', // Cyan
-  '#8b5cf6', // Purple
-  '#64748b', // Slate
+  '#66FCF1', // Electric Cyan (primary)
+  '#45A29E', // Secondary Cyan
+  '#C5C6C7', // Cool Silver Grey
+  '#38bdf8', // Sky Blue
+  '#4b6b82', // Steel Blue Slate
+  '#94a3b8', // Slate
+  '#334155', // Deep Charcoal Blue
 ];
 
 export default function ExpenseChart({ data = [] }) {
@@ -38,7 +38,7 @@ export default function ExpenseChart({ data = [] }) {
               <Cell
                 key={`cell-${index}`}
                 fill={COLORS[index % COLORS.length]}
-                stroke="#161b2e"
+                stroke="#0B0C10"
                 strokeWidth={2}
               />
             ))}
@@ -48,9 +48,9 @@ export default function ExpenseChart({ data = [] }) {
               if (active && payload && payload.length) {
                 const item = payload[0].payload;
                 return (
-                  <div className="bg-dark-900 border border-dark-700 p-2.5 rounded-xl shadow-xl text-xs">
-                    <p className="font-semibold text-gray-200">{item.category}</p>
-                    <p className="text-accent-400 font-medium mt-0.5">
+                  <div className="bg-[#0B0C10]/95 border border-[#45A29E]/40 p-2.5 rounded-xl shadow-xl text-xs">
+                    <p className="font-semibold text-white">{item.category}</p>
+                    <p className="text-[#66FCF1] font-medium mt-0.5">
                       {formatCurrency(item.amount)}
                     </p>
                   </div>

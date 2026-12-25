@@ -146,17 +146,17 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       {/* A. Welcome Banner & Voice Assistant CTA */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-accent-600/30 via-indigo-600/20 to-dark-800/60 border border-accent-500/30 p-6 sm:p-8 backdrop-blur-md">
+      <div className="relative overflow-hidden rounded-2xl bg-[#1F2833]/50 backdrop-blur-md border border-[var(--border)] p-6 sm:p-8 shadow-xl shadow-black/30">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-500/20 text-accent-300 text-xs font-semibold uppercase tracking-wider border border-accent-500/30">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0B0C10]/70 text-[#66FCF1] text-xs font-semibold uppercase tracking-wider border border-[#45A29E]/50">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Voice-Activated LifeOS</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              {greeting}, Alex
+            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              {greeting}, <span className="text-[#66FCF1]">Alex</span>
             </h1>
-            <p className="text-sm sm:text-base text-gray-300 max-w-xl">
+            <p className="text-sm sm:text-base text-[#C5C6C7] max-w-xl">
               "Your life, one conversation away." Say what you need to do, spend, or remember — LifeOS handles the rest.
             </p>
           </div>
@@ -166,16 +166,15 @@ export default function DashboardPage() {
               variant="primary"
               size="lg"
               onClick={() => navigate('/assistant')}
-              className="shadow-xl shadow-accent-500/25"
             >
-              <Sparkles className="w-5 h-5 mr-1" />
+              <Sparkles className="w-5 h-5" />
               Talk to Assistant
             </Button>
           </div>
         </div>
 
-        {/* Ambient background glow */}
-        <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-accent-500/15 rounded-full blur-3xl pointer-events-none" />
+        {/* Minimal cyan atmospheric glow */}
+        <div className="absolute -right-14 -bottom-16 w-64 h-64 bg-[#66FCF1]/[0.07] rounded-full blur-3xl pointer-events-none" />
       </div>
 
       {/* B. Summary Stat Cards */}
@@ -212,34 +211,34 @@ export default function DashboardPage() {
       </div>
 
       {/* Quick Action Shortcuts */}
-      <div className="flex flex-wrap items-center gap-3 p-4 rounded-2xl bg-dark-800/40 border border-dark-700/40">
-        <span className="text-xs font-semibold uppercase text-gray-400 tracking-wider mr-2">
+      <div className="flex flex-wrap items-center gap-3 p-4 rounded-2xl bg-[#1F2833]/40 backdrop-blur-sm border border-[var(--border)]">
+        <span className="text-xs font-semibold uppercase text-[#C5C6C7]/75 tracking-wider mr-2">
           Quick Actions:
         </span>
         <Button variant="secondary" size="sm" onClick={() => setIsTaskModalOpen(true)}>
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-3.5 h-3.5 text-[#66FCF1]" />
           Add Task
         </Button>
         <Button variant="secondary" size="sm" onClick={() => setIsExpenseModalOpen(true)}>
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-3.5 h-3.5 text-[#66FCF1]" />
           Add Expense
         </Button>
         <Button variant="secondary" size="sm" onClick={() => setIsReminderModalOpen(true)}>
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-3.5 h-3.5 text-[#66FCF1]" />
           Create Reminder
         </Button>
         <Button variant="ghost" size="sm" onClick={() => navigate('/assistant')}>
-          <Sparkles className="w-3.5 h-3.5 text-accent-400" />
+          <Sparkles className="w-3.5 h-3.5 text-[#66FCF1]" />
           Voice Prompt
         </Button>
       </div>
 
       {loading ? (
         <div className="flex items-center justify-center p-12">
-          <Loader2 className="w-8 h-8 animate-spin text-accent-400" />
+          <Loader2 className="w-8 h-8 animate-spin text-[#66FCF1]" />
         </div>
       ) : error ? (
-        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-sm">
+        <div className="p-4 rounded-xl bg-red-950/35 border border-red-500/30 text-red-300 text-sm">
           {error}
         </div>
       ) : (
@@ -252,7 +251,7 @@ export default function DashboardPage() {
               action={
                 <button
                   onClick={() => navigate('/tasks')}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-accent-400 hover:text-accent-300 transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#66FCF1] hover:text-[#45A29E] transition-colors"
                 >
                   <span>View all</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -284,22 +283,22 @@ export default function DashboardPage() {
             {/* Quick Voice Overview */}
             <Card title="AI Assistant Status">
               <div className="space-y-3.5">
-                <div className="flex items-start gap-3 text-xs text-gray-300 pb-3 border-b border-dark-700/40">
-                  <div className="w-6 h-6 rounded-lg bg-accent-500/10 text-accent-400 flex items-center justify-center shrink-0">
+                <div className="flex items-start gap-3 text-xs text-[#C5C6C7] pb-3 border-b border-[var(--border)]">
+                  <div className="w-6 h-6 rounded-lg bg-[#66FCF1]/10 text-[#66FCF1] border border-[#45A29E]/30 flex items-center justify-center shrink-0">
                     <Sparkles className="w-3.5 h-3.5" />
                   </div>
                   <div>
-                    <span className="font-semibold text-gray-200">Gemini Action Engine Active</span>
-                    <p className="text-gray-400 mt-0.5">Supports tasks, expenses, reminders, and audio synthesis</p>
+                    <span className="font-semibold text-white">Gemini Action Engine Active</span>
+                    <p className="text-[#C5C6C7]/75 mt-0.5">Supports tasks, expenses, reminders, and audio synthesis</p>
                   </div>
                 </div>
-                <div className="flex items-start gap-3 text-xs text-gray-300">
-                  <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="flex items-start gap-3 text-xs text-[#C5C6C7]">
+                  <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 flex items-center justify-center shrink-0">
                     <Activity className="w-3.5 h-3.5" />
                   </div>
                   <div>
-                    <span className="font-semibold text-gray-200">MongoDB Atlas Connected</span>
-                    <p className="text-gray-400 mt-0.5">Real-time persistence across all devices</p>
+                    <span className="font-semibold text-white">MongoDB Atlas Connected</span>
+                    <p className="text-[#C5C6C7]/75 mt-0.5">Real-time persistence across all devices</p>
                   </div>
                 </div>
               </div>
@@ -314,7 +313,7 @@ export default function DashboardPage() {
               action={
                 <button
                   onClick={() => navigate('/expenses')}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-accent-400 hover:text-accent-300 transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#66FCF1] hover:text-[#45A29E] transition-colors"
                 >
                   <span>Details</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -337,7 +336,7 @@ export default function DashboardPage() {
               action={
                 <button
                   onClick={() => navigate('/reminders')}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-accent-400 hover:text-accent-300 transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#66FCF1] hover:text-[#45A29E] transition-colors"
                 >
                   <span>View all</span>
                   <ArrowRight className="w-3.5 h-3.5" />
